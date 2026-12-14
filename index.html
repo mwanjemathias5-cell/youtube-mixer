@@ -176,6 +176,24 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#ececef;color:#111;padding:10px 16px;border-radius:8px;font-weight:600;max-width:min(560px,92vw);display:none;z-index:9;box-shadow:0 6px 24px #000a}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}}
 
+.bst{display:flex;gap:6px;align-items:center;flex-wrap:wrap;width:100%;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px}
+.bst[hidden]{display:none}
+.tB .bst{flex-direction:row-reverse}
+.bst label{display:flex;flex-direction:column;font-size:10px;color:var(--mute);letter-spacing:.04em}
+.bst input[type=range]{width:74px;accent-color:var(--c)}
+.tr .bst button{height:36px}
+.tr .hp[aria-pressed=true]{background:var(--gold);color:#1b1300;border-color:var(--gold)}
+#bstb.ok{border-color:var(--go);color:var(--go)}
+.bpanel{position:fixed;inset:0;background:#000a;z-index:8;display:grid;place-items:center;padding:16px}
+.bpanel[hidden]{display:none}
+.bin{background:var(--pan);border:1px solid var(--line);border-radius:10px;max-width:560px;width:100%;padding:18px 20px;max-height:90vh;overflow:auto}
+.bin h3{margin:0 0 6px;font-size:18px}.bin h4{margin:14px 0 4px}
+.bin ol{padding-left:20px;line-height:1.6}.bin a{color:var(--a)}
+.bin .small{font-size:12px;color:var(--mute)}
+.bin .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bin select{background:var(--top);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--ink);min-width:220px}
+.bin [hidden]{display:none}
+.tr.cued{box-shadow:inset 0 0 0 2px var(--gold)}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
@@ -209,6 +227,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="logo">YOUTUBE <span>MIXER</span></div>
   <button class="tbtn" id="auto" aria-pressed="true">Auto mix</button>
   <label class="tset">Fade <input type="range" id="kF" min="2" max="20" step="1"><output id="oF" class="mono"></output></label>
+  <button class="tbtn" id="bstb">Booster</button>
   <label class="tset">Master <input type="range" id="kM" min="0" max="100" step="5"><output id="oM" class="mono"></output></label>
 </div>
 
@@ -256,6 +275,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
     <button data-k="rst">Restart</button>
     <button class="tz" data-k="tease">Tease</button>
     <button data-k="ej">Eject</button>
+    <div class="bst" hidden><button class="hp" data-k="hp" aria-pressed="false" title="Send this deck to your headphones only">🎧 Cue</button><label>Low<input type="range" data-eq="low" min="-26" max="6" step="1" value="0"></label><label>Mid<input type="range" data-eq="mid" min="-26" max="6" step="1" value="0"></label><label>High<input type="range" data-eq="high" min="-26" max="6" step="1" value="0"></label><button data-k="det" title="Listen to this deck and work out its BPM">Detect BPM</button></div>
   </div>
   <div class="mx">
     <button id="mix">MIX <small id="nx">Queue is empty</small></button>
@@ -270,6 +290,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
     <button data-k="rst">Restart</button>
     <button class="tz" data-k="tease">Tease</button>
     <button data-k="ej">Eject</button>
+    <div class="bst" hidden><button class="hp" data-k="hp" aria-pressed="false" title="Send this deck to your headphones only">🎧 Cue</button><label>Low<input type="range" data-eq="low" min="-26" max="6" step="1" value="0"></label><label>Mid<input type="range" data-eq="mid" min="-26" max="6" step="1" value="0"></label><label>High<input type="range" data-eq="high" min="-26" max="6" step="1" value="0"></label><button data-k="det" title="Listen to this deck and work out its BPM">Detect BPM</button></div>
   </div>
 </div>
 
@@ -291,6 +312,27 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table>
 </section>
 <div id="loader"></div>
+<div id="bpanel" class="bpanel" hidden role="dialog" aria-labelledby="bph">
+  <div class="bin">
+    <h3 id="bph">Mixer Booster for Chrome</h3>
+    <p id="bst1"></p>
+    <div id="bsetup">
+      <ol>
+        <li>On a laptop, in Chrome, download <a href="booster.zip" download>booster.zip</a> and extract it (right-click, Extract All).</li>
+        <li>Open <b>chrome://extensions</b> in a new tab, switch on <b>Developer mode</b> (top right), click <b>Load unpacked</b> and choose the extracted <b>booster</b> folder.</li>
+        <li>Come back here and press Ctrl+F5. The Booster button turns green when it is working.</li>
+      </ol>
+    </div>
+    <div id="bhp">
+      <h4>Headphones</h4>
+      <p class="small">Plug in headphones that are separate from the speakers (for example speakers on the cable, headphones on Bluetooth or a USB sound card). Chrome asks to use the microphone once: that is only so the mixer can see the names of your sound outputs. Nothing is recorded.</p>
+      <div class="row"><button class="tbtn" id="findhp">Find my headphones</button><select id="hpsel"><option value="">Choose headphones</option></select></div>
+      <label class="small">Headphone volume <input type="range" id="cuevol" min="0" max="100" step="5"> <output id="ocv"></output></label>
+    </div>
+    <p class="small">With the Booster, each deck gets: <b>🎧 Cue</b> (only you hear that deck, in your headphones), <b>Low / Mid / High</b> sliders, and <b>Detect BPM</b>. Pressing MIX on a deck that is cued in your headphones moves it to the speakers first.</p>
+    <button class="tbtn" id="bclose">Close</button>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -302,7 +344,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('ytm.'+k);return v==null?d:J
 let toastT;function toast(m,ms=4500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
 if(location.protocol==='file:')$('warn').style.display='block';
 
-const cfg=Object.assign({xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
+const cfg=Object.assign({cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
 const saveCfg=()=>ls.set('cfg',cfg);
 let queue=ls.get('queue',[]),hist=ls.get('hist',[]),bpmDb=ls.get('bpm',{});
 const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,50))};
@@ -348,7 +390,7 @@ async function runLook(){
 
 /* ---------- gains ---------- */
 const curve=i=>i?Math.sin(x*Math.PI/2):Math.cos(x*Math.PI/2);
-const gain=i=>(i?cfg.chB:cfg.chA)/100*curve(i)*cfg.master/100;
+const gain=i=>D[i].cue?cfg.cueVol/100:(i?cfg.chB:cfg.chA)/100*curve(i)*cfg.master/100;
 function apply(){D.forEach(d=>{if(!d.ready)return;const v=Math.round(gain(d.i)*100);if(v!==d.vol){d.vol=v;try{d.p.setVolume(v)}catch(e){}}})}
 function setX(v){x=Math.min(1,Math.max(0,v));$('xf').value=Math.round(x*1000);apply()}
 const startOf=it=>it&&it.start!=null&&it.start!==''?+it.start:cfg.st;
@@ -394,10 +436,13 @@ async function fetchTitles(){
 
 /* ---------- YouTube ---------- */
 window.onYouTubeIframeAPIReady=()=>{
-  const pv={playsinline:1,rel:0,controls:1,origin:location.origin};
   ['pA','pB'].forEach((id,i)=>{
-    D[i].p=new YT.Player(id,{width:'100%',height:'100%',playerVars:pv,events:{
-      onReady:()=>{D[i].ready=true;D[i].vol=-1;apply();if(D[0].ready&&D[1].ready)preload()},
+    const f=document.createElement('iframe');f.id=id;f.title='Deck '+(i?'B':'A')+' video';
+    f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen; microphone; speaker-selection';
+    f.src='https://www.youtube.com/embed/?enablejsapi=1&playsinline=1&rel=0&controls=1&origin='+encodeURIComponent(location.origin);
+    $(id).replaceWith(f);D[i].f=f;
+    D[i].p=new YT.Player(f,{events:{
+      onReady:()=>{D[i].ready=true;D[i].vol=-1;apply();tell(i,{cmd:'ping'});if(D[0].ready&&D[1].ready)preload()},
       onStateChange:e=>onState(i,e.data),onError:e=>onErr(i,e.data)}});
   });
 };
@@ -474,6 +519,7 @@ async function mix(){
     else if(queue.length)load(to,queue[0],true);
     else{toast('Nothing to mix to. Add songs to the library.');return}
   }
+  if(D[to].cue)setCue(to,false);
   mixing=true;renderAll();
   try{
     const ok=await waitPlaying(to,9000);
@@ -498,6 +544,7 @@ async function tease(src){
   if(src.q!=null){item=queue[src.q];if(!item)return;temp=true;d.item={...item};d.queued=false;d.ticksFor=null;
     try{d.p.loadVideoById({videoId:item.id,startSeconds:startOf(item)})}catch(e){}}
   else{item=d.item;if(!item){toast('Load a song on deck '+(o?'B':'A')+' first.');return}try{d.p.playVideo()}catch(e){}}
+  if(d.cue)setCue(o,false);
   teasing=true;d.tz=true;renderAll();
   const x0=x,xt=Math.min(1,Math.max(0,x0+(o===1?0.42:-0.42)));
   try{
@@ -523,6 +570,8 @@ D.forEach(d=>{
     if(k==='pp'){if(playing(i))d.p.pauseVideo();else if(d.item)d.p.playVideo();else if(queue.length)load(i,queue[0],true);else toast('Add songs to the library first.');return}
     if(k==='tease'){tease({deck:i});return}
     if(k==='tap'){tap(i);return}
+    if(k==='hp'){setCue(i,!d.cue);return}
+    if(k==='det'){detect(i);return}
     if(!d.item)return;
     if(k==='cue'){d.p.seekTo(startOf(d.item),true);d.p.pauseVideo()}
     if(k==='back')d.p.seekTo(Math.max(0,cur-10),true);
@@ -646,6 +695,51 @@ $('pads').addEventListener('drop',e=>{const p=e.target.closest('.pad');if(!p)ret
 renderPads();
 idbAll().then(all=>{for(const[k,v]of Object.entries(all))if(v&&v.blob)custom[k]=v;renderPads()}).catch(()=>{});
 
+/* ---------- Booster (Chrome extension) ---------- */
+let ext=false;
+const tell=(i,m)=>{try{D[i].f?.contentWindow?.postMessage(Object.assign({ytmx:'cmd'},m),'https://www.youtube.com')}catch(e){}};
+window.addEventListener('message',e=>{
+  const m=e.data;if(!m||m.ytmx!==true||e.origin!=='https://www.youtube.com')return;
+  const i=D.findIndex(d=>d.f&&d.f.contentWindow===e.source);if(i<0)return;
+  if(m.type==='hello'){D[i].ext=true;if(!ext){ext=true;renderBooster()}}
+  if(m.type==='route'&&m.err){const why=m.err==='no-permission'?'Open Booster and press Find my headphones first.':m.err==='not-found'?'Those headphones are not connected.':'Chrome would not switch the output ('+m.err+').';toast('Deck '+(i?'B':'A')+': '+why,7000);if(D[i].cue){D[i].cue=false;D[i].vol=-1;renderBooster();apply()}}
+  if(m.type==='eq'&&m.err==='blocked')toast('Click once on deck '+(i?'B':'A')+"'s video, then move the slider again. Chrome needs one click there before the Booster can shape its sound.",8000);
+  if(m.type==='bpm-start')D[i].T.querySelector('[data-k=det]').textContent='Listening…';
+  if(m.type==='bpm'){D[i].T.querySelector('[data-k=det]').textContent='Detect BPM';
+    if(m.bpm&&m.id){bpmDb[m.id]={v:m.bpm,src:'detected'};saveBpm();renderAll();renderQ();toast('Deck '+(i?'B':'A')+': about '+m.bpm+' BPM.')}
+    else toast('Deck '+(i?'B':'A')+': '+({'not-playing':'play the song while it listens.',silent:'it heard nothing. Turn the deck up or cue it in your headphones.',blocked:'click once on its video, then try again.'}[m.err]||'could not measure the BPM ('+m.err+').'),7000)}
+});
+function setCue(i,on){
+  const d=D[i];
+  if(on&&!cfg.hp){$('bpanel').hidden=false;toast('Choose your headphones first.');return}
+  d.cue=on;tell(i,{cmd:'route',label:on?cfg.hp:''});d.vol=-1;apply();renderBooster();
+}
+function detect(i){const d=D[i];if(!d.item){toast('Load a song on that deck first.');return}if(!playing(i)){toast('Play the song first. The Booster listens for about 14 seconds.');return}tell(i,{cmd:'bpm',id:d.item.id,seconds:14})}
+function renderBooster(){
+  $('bstb').classList.toggle('ok',ext);$('bstb').textContent=ext?'Booster on':'Booster';
+  document.querySelectorAll('.bst').forEach(b=>b.hidden=!ext);
+  $('bsetup').hidden=ext;$('bhp').hidden=!ext;
+  $('bst1').textContent=ext?'The Booster is installed and talking to the decks.':'The Booster is a small Chrome extension that lets you hear a deck in your headphones only, shape each deck with low, mid and high, and detect BPM. It works in Chrome on a laptop. Phones and tablets use the mixer without it.';
+  D.forEach(d=>{d.T.querySelector('[data-k=hp]').setAttribute('aria-pressed',!!d.cue);d.T.classList.toggle('cued',!!d.cue)});
+}
+$('bstb').onclick=()=>{$('bpanel').hidden=false};
+$('bclose').onclick=()=>{$('bpanel').hidden=true};
+$('bpanel').addEventListener('click',e=>{if(e.target===$('bpanel'))$('bpanel').hidden=true});
+async function listOutputs(ask){
+  try{
+    if(ask){const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
+    const outs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.label&&d.deviceId!=='default'&&d.deviceId!=='communications');
+    $('hpsel').innerHTML='<option value="">Choose headphones</option>'+outs.map(o=>'<option'+(o.label===cfg.hp?' selected':'')+'>'+esc(o.label)+'</option>').join('');
+    if(ask&&!outs.length)toast('No sound outputs found. Plug the headphones in and try again.');
+  }catch(e){if(ask)toast('Chrome did not allow it. Click the icon at the left of the address bar, allow the microphone, and try again.',7000)}
+}
+$('findhp').onclick=()=>listOutputs(true);
+$('hpsel').onchange=()=>{cfg.hp=$('hpsel').value;saveCfg();D.forEach((d,i)=>{if(d.cue)tell(i,{cmd:'route',label:cfg.hp})});toast(cfg.hp?'Headphones set: '+cfg.hp:'No headphones chosen.')};
+{const c=$('cuevol');c.value=cfg.cueVol;$('ocv').textContent=cfg.cueVol+'%';c.addEventListener('input',()=>{cfg.cueVol=+c.value;$('ocv').textContent=c.value+'%';saveCfg();D.forEach(d=>d.vol=-1);apply()})}
+D.forEach((d,i)=>{d.eq={low:0,mid:0,high:0};d.T.querySelectorAll('[data-eq]').forEach(r=>{r.addEventListener('input',()=>{d.eq[r.dataset.eq]=+r.value;tell(i,{cmd:'eq',...d.eq})});r.addEventListener('dblclick',()=>{r.value=0;d.eq[r.dataset.eq]=0;tell(i,{cmd:'eq',...d.eq})})})});
+listOutputs(false);renderBooster();
+setTimeout(()=>{if(!ext)D.forEach((d,i)=>tell(i,{cmd:'ping'}))},4000);
+
 /* ---------- loops ---------- */
 setInterval(()=>{apply();renderMeters();D.forEach((d,i)=>renderClock(i))},60);
 setInterval(()=>{
@@ -669,7 +763,7 @@ function renderDeck(i){
   const art=d.H.querySelector('.art');art.style.backgroundImage=it?'url("'+thumb(it.id)+'")':'';art.textContent=it?'':(i?'B':'A');
   d.H.querySelector('.bpmh .v').textContent=bp;
   d.K.querySelector('.bpmv').textContent=bp;
-  if(!d.taps.length||performance.now()-d.taps.at(-1)>2200)d.K.querySelector('.bpms').innerHTML=it?(bpmDb[it.id]?.src==='deezer'?'BPM from Deezer<br>tap to check':bpmDb[it.id]?'BPM (tapped)':'Tap along to<br>measure BPM'):'BPM';
+  if(!d.taps.length||performance.now()-d.taps.at(-1)>2200)d.K.querySelector('.bpms').innerHTML=it?(bpmDb[it.id]?.src==='deezer'?'BPM from Deezer<br>tap to check':bpmDb[it.id]?.src==='detected'?'BPM (detected)':bpmDb[it.id]?'BPM (tapped)':'Tap along to<br>measure BPM'):'BPM';
   d.H.querySelector('.stt').textContent=!it?'IDLE':d.tz?'TEASING':s===1?(mixing?'MIXING':(gain(i)>0.01?'ON AIR':'SILENT')):s===3?'LOADING':s===2?'PAUSED':'READY';
   const lb=d.K.querySelector('.lbl');lb.style.backgroundImage=it?'url("'+thumb(it.id,'hqdefault')+'")':'';if(lb.firstChild?.nodeType===3)lb.firstChild.nodeValue=it?'':(i?'B':'A');
   d.T.querySelector('.pp').textContent=s===1?'❚❚':'▶';
