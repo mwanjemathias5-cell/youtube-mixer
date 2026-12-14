@@ -232,6 +232,15 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .tip button.go{background:var(--b);border-color:var(--b);color:#16061f}
 .ai details{padding:0 14px 10px;font-size:12px;color:var(--mute)}
 .ai textarea{width:100%;margin-top:6px;background:var(--top);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;color:var(--ink)}
+.ltabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--top)}
+.ltab{padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent}
+.ltab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a)}
+#pq[hidden],#ph[hidden],#ps[hidden]{display:none}
+.srch{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.srch input[type=search]{flex:1;min-width:220px;height:38px;background:var(--pan2);border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:15px}
+.srch .addb{height:38px;border-radius:6px;padding:0 16px;background:var(--a);color:#06101f;font-weight:700}
+.srch .small{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.snote{padding:0 14px;font-size:12px;color:var(--mute)}.snote a{color:var(--a)}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
@@ -354,8 +363,15 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
-  <div class="how">Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known.</div>
-  <table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table>
+  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known.</div>
+  <div class="ltabs" role="tablist"><button class="ltab" data-tab="q" aria-selected="true">Up next</button><button class="ltab" data-tab="h" aria-selected="false">History</button><button class="ltab" data-tab="s" aria-selected="false">Search YouTube</button></div>
+  <div id="pq"><table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
+  <div id="ph" hidden><table><tbody id="hbody"></tbody></table></div>
+  <div id="ps" hidden>
+    <form id="sform" class="srch"><input id="sq" type="search" placeholder="Song or artist, e.g. Eddy Kenzo Sitya Loss" aria-label="Search YouTube"><button class="addb">Search</button><label class="small"><input type="checkbox" id="saudio"> Prefer audio uploads (fewer blocked videos)</label></form>
+    <p class="snote" id="snote"></p>
+    <table><tbody id="sbody"></tbody></table>
+  </div>
 </section>
 <div id="loader"></div>
 <div id="bpanel" class="bpanel" hidden role="dialog" aria-labelledby="bph">
@@ -399,7 +415,7 @@ if(location.protocol==='file:')$('warn').style.display='block';
 const cfg=Object.assign({tzAmt:80,cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
 const saveCfg=()=>ls.set('cfg',cfg);
 let queue=ls.get('queue',[]),hist=ls.get('hist',[]),bpmDb=ls.get('bpm',{});
-const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,50))};
+const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,100));try{if(libTab==='h')renderHist()}catch(e){}};
 const saveBpm=()=>ls.set('bpm',bpmDb);
 let marksDb=ls.get('marks',{});const saveMarks=()=>ls.set('marks',marksDb);
 const MC=['#ff5a5a','#ffb23f','#38d39f','#3d9bff'];
@@ -577,7 +593,7 @@ function waitPlaying(i,ms){return new Promise(res=>{
   D[i].waiters.push(ok=>{if(done)return;done=true;clearTimeout(t);clearTimeout(hint);res(ok)})})}
 function retire(i){
   const d=D[i];
-  if(d.item&&!d.queued)hist.unshift({id:d.item.id,title:d.item.title});
+  if(d.item&&!d.queued){hist=hist.filter(h=>h.id!==d.item.id);hist.unshift({id:d.item.id,title:d.item.title,t:Date.now()})}
   try{d.p.stopVideo()}catch(e){}
   d.item=null;d.queued=false;save();renderDeck(i);
 }
@@ -1061,6 +1077,43 @@ $('nbfile')&&$('nbfile').addEventListener('change',async()=>{
   saveBpm();saveMarks();saveLog();ls.set('djnotes',djNotes);saveCfg();save();
   toast('Notebook loaded: '+added+' new songs, '+(nb.mixlog||[]).length+' past moves, marks and BPMs. Reloading…',4000);setTimeout(()=>location.reload(),1500);
 });
+
+/* ---------- library tabs: Up next, History, Search YouTube ---------- */
+let libTab='q',bridgeOn=false,srchRes=[];
+function setTab(t){libTab=t;document.querySelectorAll('.ltab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('pq').hidden=t!=='q';$('ph').hidden=t!=='h';$('ps').hidden=t!=='s';if(t==='h')renderHist();if(t==='s')setTimeout(()=>$('sq').focus(),50)}
+document.querySelectorAll('.ltab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.ytmxAI==='res'){bridgeOn=true;renderSearchNote()}});
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+function addSong(item,where){
+  const it={id:item.id,title:item.title||''};
+  if(where==='A'||where==='B'){queue.unshift(it);save();renderQ();loadTo(where==='A'?0:1,0);lookup(it);return}
+  if(where==='next'){const k=queue.findIndex(q=>q.id===it.id);if(k>=0)queue.splice(k,1);queue.unshift(it);save();renderQ();restage();toast('Plays next: '+(parseTitle(it.title).song||'that song'));lookup(it);return}
+  if(queue.some(q=>q.id===it.id)){toast('Already in Up next.');return}
+  queue.push(it);save();renderQ();preload();lookup(it);toast('Added to Up next.');
+}
+function songRow(it,i,sub,kind){const pt=parseTitle(it.title),b=bpmDb[it.id];
+  return '<tr data-'+kind+'="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(it.id)+'"></td><td class="tt"><b>'+esc(pt.song||it.title||'YouTube video')+'</b><small>'+esc([...new Set([pt.artist||it.channel,...String(sub||'').split(' · ')].filter(Boolean))].join(' · '))+'</small></td><td class="bp mono">'+(b?esc(bpmTxt(it.id)):'')+'</td><td class="sa"></td><td class="ac"><button class="la" data-w="A">Deck A</button><button class="lb" data-w="B">Deck B</button><button data-w="next">Play next</button><button data-w="add">Add</button></td></tr>'}
+function renderHist(){
+  const seen=new Set(),rows=hist.filter(h=>h&&h.id&&!seen.has(h.id)&&seen.add(h.id)).slice(0,100);
+  $('hbody').innerHTML=rows.length?rows.map((h,i)=>songRow(h,i,ago(h.t),'h')).join(''):'<tr class="empty"><td colspan="6">Songs you have played will appear here, newest first.</td></tr>';
+  $('hbody')._rows=rows;
+}
+$('hbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=$('hbody')._rows[+b.closest('tr').dataset.h];if(it)addSong(it,b.dataset.w)});
+function renderSearchNote(){$('snote').innerHTML=bridgeOn?'':'Searching from here needs the Booster (version 1.3 or newer) in Chrome on a laptop. Without it, <a id="sext" target="_blank" rel="noopener" href="https://www.youtube.com/">search on YouTube</a> and paste the link above.'}
+async function doSearch(e){
+  e&&e.preventDefault();let q=$('sq').value.trim();if(!q)return;
+  if(!bridgeOn){renderSearchNote();const a=$('sext');if(a)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);return}
+  if($('saudio').checked)q+=' audio';
+  $('sbody').innerHTML='<tr class="empty"><td colspan="6">Searching YouTube…</td></tr>';
+  const id='s'+Date.now();
+  const r=await new Promise(res=>{const h=e=>{if(e.source===window&&e.data?.ytmxAI==='res'&&e.data.kind==='search'&&e.data.id===id){removeEventListener('message',h);res(e.data)}};addEventListener('message',h);window.postMessage({ytmxAI:'req',kind:'search',id,q},location.origin);setTimeout(()=>{removeEventListener('message',h);res({error:'timeout'})},15000)});
+  if(r.error||!r.results){$('sbody').innerHTML='<tr class="empty"><td colspan="6">Search did not work ('+esc(r.error||'no results')+'). If the Booster is older than 1.3, update it.</td></tr>';return}
+  srchRes=r.results.map(x=>({id:x.id,title:x.title,channel:x.channel,len:x.len,views:x.views}));
+  $('sbody').innerHTML=srchRes.length?srchRes.map((x,i)=>songRow(x,i,[x.channel,x.len,x.views].filter(Boolean).join(' · '),'s')).join(''):'<tr class="empty"><td colspan="6">Nothing found. Try other words.</td></tr>';
+}
+$('sform').addEventListener('submit',doSearch);
+$('sbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=srchRes[+b.closest('tr').dataset.s];if(it){addSong(it,b.dataset.w);if(b.dataset.w==='add'){b.textContent='Added';b.disabled=true}}});
+renderSearchNote();
 
 /* ---------- loops ---------- */
 setInterval(()=>{apply();renderMeters();D.forEach((d,i)=>renderClock(i))},60);

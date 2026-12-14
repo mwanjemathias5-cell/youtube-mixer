@@ -23,8 +23,26 @@ async function ask({ system, user, max_tokens }) {
   return { text, model, cost, spent: spent + cost };
 }
 
+/* YouTube search without any key: read YouTube's own results page. */
+async function ytSearch(q) {
+  let h;
+  try { h = await (await fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '&sp=EgIQAQ%253D%253D&hl=en&gl=UG', { credentials: 'omit' })).text(); }
+  catch (e) { return { error: 'network' }; }
+  const m = h.match(/var ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/);
+  if (!m) return { error: 'no-results-page' };
+  let d; try { d = JSON.parse(m[1]); } catch (e) { return { error: 'parse' }; }
+  const out = [];
+  (function walk(o) {
+    if (!o || typeof o !== 'object' || out.length >= 20) return;
+    if (o.videoRenderer) { const v = o.videoRenderer; if (v.videoId) out.push({ id: v.videoId, title: (v.title && v.title.runs || []).map(r => r.text).join(''), channel: v.ownerText && v.ownerText.runs && v.ownerText.runs[0].text || '', len: v.lengthText && v.lengthText.simpleText || '', views: v.viewCountText && v.viewCountText.simpleText || '' }); return; }
+    for (const k in o) walk(o[k]);
+  })(d);
+  return { results: out };
+}
+
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   (async () => {
+    if (m.type === 'yt-search') return reply(await ytSearch(String(m.q || '').slice(0, 200)));
     if (m.type === 'ai') return reply(await ask(m));
     if (m.type === 'status') { const { key, model = 'claude-opus-5-5', spent = 0 } = await get(['key', 'model', 'spent']); return reply({ hasKey: !!key, model, spent }); }
     if (m.type === 'test') return reply(await ask({ system: 'Reply with the single word OK.', user: 'Test', max_tokens: 5 }));

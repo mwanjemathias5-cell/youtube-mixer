@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DJ Desh Booster",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Headphone cue, low/mid/high, BPM detection and the AI DJ (with your own Claude API key, kept only in this extension) for the DJ Desh YouTube mixer.",
   "content_scripts": [
     {
@@ -39,7 +39,8 @@
     "storage"
   ],
   "host_permissions": [
-    "https://api.anthropic.com/*"
+    "https://api.anthropic.com/*",
+    "https://www.youtube.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
