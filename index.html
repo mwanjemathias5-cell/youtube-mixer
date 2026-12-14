@@ -123,7 +123,7 @@ body.simple .mark{display:none}
 body.simple .chs{grid-template-columns:1fr 1fr;height:170px}
 /* lower */
 .low{margin-top:16px}
-.low ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:20px}
+.low ul{display:block}
 .scr{background:#111;border:1px solid var(--edge);border-radius:14px;padding:8px}
 .scr .lab{font:700 12px "Archivo Narrow",sans-serif;letter-spacing:.08em;color:var(--mute);padding:2px 4px 6px}
 .vid{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#000;border-radius:8px;overflow:hidden}
@@ -140,7 +140,10 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
 .q img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:5px;background:#222;display:block}
 .q b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .q small{color:var(--mute);font-size:12px}
-.q .ac{display:flex;gap:4px;align-items:center}
+.q .ac{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.q .ac .la{background:var(--a);color:#06120f;font-weight:800}.q .ac .lb{background:var(--b);color:#1a0010;font-weight:800}
+.q li[draggable]{cursor:grab}.deck.drop{outline:3px dashed var(--c);outline-offset:-6px}
+.how{font-size:13px;color:var(--mute);margin:10px 0 0}
 .q .sa{width:5.2em;min-height:36px;background:#0c0d0f;border:1px solid var(--edge);border-radius:8px;padding:4px 6px;font-size:14px;text-align:center}
 .q .ac button{min-width:36px;min-height:36px;border-radius:8px;background:#22252a;font-size:13px;padding:0 8px}
 .q .ac button.go{background:var(--b);color:#1a0010;font-weight:700}
@@ -216,6 +219,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
     <div class="q">
       <h2>UP NEXT</h2>
       <form class="add" id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button>Add</button></form>
+      <p class="how">To mix by hand: tap A or B on a song (or drag it onto a deck), press that deck's play button, then slide the crossfader across. MIX does all of that for you.</p>
       <ul id="queue"></ul>
       <div class="opts">
         <label>Start next song at <input type="number" id="st" min="0" max="300" step="5"> s</label>
@@ -336,7 +340,7 @@ function preload(){
   const o=1-live(),d=D[o];
   if(playing(o))return renderGo();
   const nx=queue[0];
-  if(nx&&!(d.item&&d.item.id===nx.id))load(o,nx,false);
+  if(nx&&!(d.item&&(!d.queued||d.item.id===nx.id)))load(o,nx,false);
   renderGo();
 }
 function waitPlaying(i,ms){return new Promise(res=>{
@@ -352,6 +356,7 @@ function retire(i){
 async function mix(){
   if(mixing||!D[0].ready||!D[1].ready)return;
   const from=live(),to=1-from,T=D[to];
+  if(!playing(0)&&!playing(1)&&D[from].item){try{D[from].p.playVideo()}catch(e){}return}
   if(!playing(to)){
     if(T.item&&(!T.queued||queue[0]?.id===T.item.id)){try{T.p.playVideo()}catch(e){}}
     else if(queue.length)load(to,queue[0],true);
@@ -509,7 +514,7 @@ function renderGo(){
   $('nx').textContent=nxt?'Next: '+(nxt.title||'YouTube video'):'Queue is empty';
 }
 function renderQ(){
-  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><input class="sa" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start this song at"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li draggable="true" data-q="'+i+'"><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><input class="sa" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start this song at"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="la" data-a="A" data-i="'+i+'" aria-label="Load on deck A">A</button><button class="lb" data-a="B" data-i="'+i+'" aria-label="Load on deck B">B</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
   renderGo();
 }
 $('queue').addEventListener('change',e=>{
@@ -518,8 +523,25 @@ $('queue').addEventListener('change',e=>{
   const o=1-live(),d=D[o];if(d.queued&&!playing(o)&&d.item?.id===q.id){d.item=null;preload()}
   toast(q.start==null?'This song starts at the default time.':'This song will start at '+mmss(q.start)+'.');
 });
+function loadTo(di,qi){
+  const d=D[di];if(!d.ready||!queue[qi])return;
+  if(playing(di)){toast('Deck '+(di?'B':'A')+' is playing. Pause or eject it first, or use the other deck.');return}
+  const item=queue[qi];
+  if(d.item&&d.queued&&d.item.id===item.id){d.queued=false;queue.splice(qi,1)}
+  else{queue.splice(qi,1);if(d.item&&!d.queued&&st(di)===5)queue.unshift({id:d.item.id,title:d.item.title,start:d.item.start});
+    d.item={...item};d.queued=false;try{d.p.cueVideoById({videoId:item.id,startSeconds:startOf(item)})}catch(e){}}
+  save();renderQ();renderAll();preload();
+  toast('Loaded on deck '+(di?'B':'A')+'. Press its play button when you are ready.');
+}
+$('queue').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-q]');if(!li)return;e.dataTransfer.setData('text/plain','q:'+li.dataset.q);e.dataTransfer.effectAllowed='move'});
+D.forEach(d=>{
+  d.el.addEventListener('dragover',e=>{e.preventDefault();d.el.classList.add('drop')});
+  d.el.addEventListener('dragleave',e=>{if(!d.el.contains(e.relatedTarget))d.el.classList.remove('drop')});
+  d.el.addEventListener('drop',e=>{e.preventDefault();d.el.classList.remove('drop');const m=(e.dataTransfer.getData('text/plain')||'').match(/^q:(\d+)$/);if(m)loadTo(d.i,+m[1])});
+});
 $('queue').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='A'||a==='B'){loadTo(a==='A'?0:1,i);return}
   if(a==='up'&&i>0)[queue[i-1],queue[i]]=[queue[i],queue[i-1]];
   if(a==='rm')queue.splice(i,1);
   if(a==='now'){const[x0]=queue.splice(i,1);queue.unshift(x0)}
