@@ -157,6 +157,16 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
 #loader{position:absolute;left:-10000px;top:0;width:200px;height:200px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#eef1f4;color:#0c0d0f;padding:10px 16px;border-radius:12px;font-weight:600;max-width:min(560px,92vw);display:none;z-index:9}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}}
+.sl{display:grid;gap:4px;text-align:left}
+.sl label{display:flex;justify-content:space-between;font:700 13px "Archivo Narrow",sans-serif;letter-spacing:.05em;color:var(--ink);margin-top:6px}
+.sl label:first-child{margin-top:0}
+.sl output{color:var(--a)}
+.sl input{width:100%;height:28px;accent-color:var(--a);margin:0}
+.sl small{font-size:12px;color:var(--mute);line-height:1.3}
+body.dragging .vid iframe{pointer-events:none}
+body.dragging .deck{outline:2px dashed color-mix(in srgb,var(--c) 60%,transparent);outline-offset:-6px}
+body.dragging .deck.drop{outline:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#111821)}
+.q .ac .la,.q .ac .lb{padding:0 12px}
 /* responsive, kept last so it wins */
 @media(max-width:980px){.con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mixer{order:3;grid-column:1/-1;border:0!important;border-top:1px solid var(--edge)!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}.mixer .xf{grid-column:1/-1}.media{grid-template-columns:minmax(0,1fr)}.media .plat{width:min(100%,200px)}}
 @media(max-width:680px){.con{grid-template-columns:minmax(0,1fr)}.mixer{order:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mixer #mix,.mixer .fx,.mixer #auto{grid-column:1/-1}.media{grid-template-columns:110px minmax(0,1fr)}.media .plat{width:110px}.chs{height:150px}input.vert{height:120px}.bar .keys{display:none}.bar h1{white-space:nowrap}
@@ -186,9 +196,11 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
     </section>
 
     <section class="mixer">
-      <div class="knobs">
-        <div><div class="knob" id="kM" role="slider" tabindex="0" aria-label="Master volume" style="--kc:#39d353"><i></i></div><div class="klab">MASTER<output id="oM"></output></div></div>
-        <div><div class="knob" id="kF" role="slider" tabindex="0" aria-label="Crossfade length" style="--kc:#ffd23f"><i></i></div><div class="klab">FADE<output id="oF"></output></div></div>
+      <div class="sl">
+        <label for="kM"><span>Master volume</span><output id="oM"></output></label><input type="range" id="kM" min="0" max="100" step="5">
+        <small>How loud everything is, songs and sound effects.</small>
+        <label for="kF"><span>Fade time</span><output id="oF"></output></label><input type="range" id="kF" min="2" max="20" step="1">
+        <small>How many seconds MIX takes to blend into the next song.</small>
       </div>
       <div class="chs">
         <div class="vf"><input type="range" class="vert" id="chA" min="0" max="100" aria-label="Deck A volume"><span>A</span></div>
@@ -219,7 +231,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
     <div class="q">
       <h2>UP NEXT</h2>
       <form class="add" id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button>Add</button></form>
-      <p class="how">To mix by hand: tap A or B on a song (or drag it onto a deck), press that deck's play button, then slide the crossfader across. MIX does all of that for you.</p>
+      <p class="how">To mix by hand: tap Deck A or Deck B on a song (or drag the song onto a deck), press that deck's play button, then slide the crossfader across. MIX does all of that for you.</p>
       <ul id="queue"></ul>
       <div class="opts">
         <label>Start next song at <input type="number" id="st" min="0" max="300" step="5"> s</label>
@@ -419,8 +431,10 @@ function knob(el,out,get,setv,min,max,step,fmt){
   el.addEventListener('keydown',e=>{const dlt={ArrowUp:step,ArrowRight:step,ArrowDown:-step,ArrowLeft:-step}[e.key];if(!dlt)return;e.preventDefault();e.stopPropagation();setv(Math.min(max,Math.max(min,get()+dlt)));draw();saveCfg()});
   draw();
 }
-knob($('kM'),$('oM'),()=>cfg.master,v=>{cfg.master=v;apply()},0,100,5,v=>v+'%');
-knob($('kF'),$('oF'),()=>cfg.xf,v=>{cfg.xf=v},2,20,1,v=>v+' s');
+{const M=$('kM'),F=$('kF');M.value=cfg.master;F.value=cfg.xf;
+const dr=()=>{$('oM').textContent=cfg.master+'%';$('oF').textContent=cfg.xf+' s'};dr();
+M.addEventListener('input',()=>{cfg.master=+M.value;apply();dr();saveCfg()});
+F.addEventListener('input',()=>{cfg.xf=+F.value;dr();saveCfg()})}
 
 $('auto').setAttribute('aria-pressed',cfg.auto);
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;$('auto').setAttribute('aria-pressed',cfg.auto);saveCfg();toast(cfg.auto?'Auto mix on: songs mix before they end.':'Auto mix off.')};
@@ -514,7 +528,7 @@ function renderGo(){
   $('nx').textContent=nxt?'Next: '+(nxt.title||'YouTube video'):'Queue is empty';
 }
 function renderQ(){
-  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li draggable="true" data-q="'+i+'"><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><input class="sa" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start this song at"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="la" data-a="A" data-i="'+i+'" aria-label="Load on deck A">A</button><button class="lb" data-a="B" data-i="'+i+'" aria-label="Load on deck B">B</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li draggable="true" data-q="'+i+'"><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><input class="sa" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start this song at"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="la" data-a="A" data-i="'+i+'" aria-label="Load on deck A">Deck A</button><button class="lb" data-a="B" data-i="'+i+'" aria-label="Load on deck B">Deck B</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
   renderGo();
 }
 $('queue').addEventListener('change',e=>{
@@ -533,11 +547,12 @@ function loadTo(di,qi){
   save();renderQ();renderAll();preload();
   toast('Loaded on deck '+(di?'B':'A')+'. Press its play button when you are ready.');
 }
-$('queue').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-q]');if(!li)return;e.dataTransfer.setData('text/plain','q:'+li.dataset.q);e.dataTransfer.effectAllowed='move'});
+$('queue').addEventListener('dragstart',e=>{const li=e.target.closest('li[data-q]');if(!li)return;e.dataTransfer.setData('text/plain','q:'+li.dataset.q);e.dataTransfer.effectAllowed='move';document.body.classList.add('dragging')});
+document.addEventListener('dragend',()=>{document.body.classList.remove('dragging');D.forEach(d=>d.el.classList.remove('drop'))});
 D.forEach(d=>{
   d.el.addEventListener('dragover',e=>{e.preventDefault();d.el.classList.add('drop')});
   d.el.addEventListener('dragleave',e=>{if(!d.el.contains(e.relatedTarget))d.el.classList.remove('drop')});
-  d.el.addEventListener('drop',e=>{e.preventDefault();d.el.classList.remove('drop');const m=(e.dataTransfer.getData('text/plain')||'').match(/^q:(\d+)$/);if(m)loadTo(d.i,+m[1])});
+  d.el.addEventListener('drop',e=>{e.preventDefault();d.el.classList.remove('drop');document.body.classList.remove('dragging');const m=(e.dataTransfer.getData('text/plain')||'').match(/^q:(\d+)$/);if(m)loadTo(d.i,+m[1])});
 });
 $('queue').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
