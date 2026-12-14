@@ -316,6 +316,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="pads" id="pads"></div><input type="file" id="padfile" accept="audio/*" hidden>
   <div class="opt">
     <label>Tease for <input type="range" id="tz" min="4" max="20" step="1"><output id="oTz" class="mono"></output></label>
+    <label title="How far the playing song drops during a tease. 50% = both equal, 100% = the playing song goes silent">Tease level <input type="range" id="tzl" min="40" max="100" step="5"><output id="oTzl" class="mono"></output></label>
     <label>Start songs at <input type="number" id="st" min="0" max="300" step="5"> s</label>
     <label><input type="checkbox" id="cut"> Shorten songs to <input type="number" id="cutm" min="0.5" max="15" step="0.5"> min</label>
   </div>
@@ -361,7 +362,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('ytm.'+k);return v==null?d:J
 let toastT;function toast(m,ms=4500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
 if(location.protocol==='file:')$('warn').style.display='block';
 
-const cfg=Object.assign({cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
+const cfg=Object.assign({tzAmt:80,cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
 const saveCfg=()=>ls.set('cfg',cfg);
 let queue=ls.get('queue',[]),hist=ls.get('hist',[]),bpmDb=ls.get('bpm',{});
 const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,50))};
@@ -573,7 +574,7 @@ async function tease(src){
   teasing=true;d.tz=true;
   if(wasCue){d.cue=false;tell(o,{cmd:'route',label:''});d.vol=-1;apply();renderBooster()}
   renderAll();
-  const x0=x,xt=Math.min(1,Math.max(0,x0+(o===1?0.42:-0.42)));
+  const x0=x,xt=Math.min(1,Math.max(0,x0+(o===1?1:-1)*cfg.tzAmt/100));
   try{
     if(temp){d.item={...item};d.queued=false;d.ticksFor=null;try{d.p.loadVideoById({videoId:item.id,startSeconds:pos})}catch(e){}}
     else{try{d.p.seekTo(pos,true);d.p.playVideo()}catch(e){}}
@@ -684,7 +685,8 @@ $('xf').addEventListener('change',()=>{
 });
 
 /* top settings */
-{const M=$('kM'),F=$('kF'),Z=$('tz');M.value=cfg.master;F.value=cfg.xf;Z.value=cfg.tz;
+{const M=$('kM'),F=$('kF'),Z=$('tz'),ZL=$('tzl');M.value=cfg.master;F.value=cfg.xf;Z.value=cfg.tz;ZL.value=cfg.tzAmt;
+ZL.addEventListener('input',()=>{cfg.tzAmt=+ZL.value;$('oTzl').textContent=cfg.tzAmt+'%';saveCfg()});$('oTzl').textContent=cfg.tzAmt+'%';
 const dr=()=>{$('oM').textContent=cfg.master+'%';$('oF').textContent=cfg.xf+' s';$('oTz').textContent=cfg.tz+' s'};dr();
 M.addEventListener('input',()=>{cfg.master=+M.value;apply();dr();saveCfg()});
 F.addEventListener('input',()=>{cfg.xf=+F.value;dr();saveCfg()});
