@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YouTube mixer</title>
+<title>DJ Dash · YouTube mixer</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,7 +25,9 @@ button:disabled{opacity:.4;cursor:default}
 /* top bar */
 .top{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--top);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .logo{font-weight:800;letter-spacing:.02em;font-size:16px;color:#d5d5da;margin-right:auto}
-.logo span{color:var(--dim);font-weight:600}
+.logo span{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em}
+.logo{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent!important;font-size:19px;letter-spacing:.06em}
+.logo span{-webkit-text-fill-color:var(--dim)}
 .tset{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
 .tset input[type=range]{width:110px;accent-color:#d5d5da}
 .tset output{color:var(--ink);min-width:3.2em}
@@ -141,6 +143,9 @@ input.vert::-moz-range-thumb{width:34px;height:18px;border-radius:3px;background
 .pad .ld{width:28px;border-left:1px solid var(--line);color:var(--mute);font-size:13px}
 .pad .ld:hover{color:var(--ink)}
 .pad.drop{outline:2px solid var(--pc)}
+.pad .rec{color:#ff5a5a}.pad .rec.on{background:#ff5a5a;color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.pad[data-p="8"]{border-color:#555}.pad[data-p="8"] .pl{font-weight:800;letter-spacing:.04em}
 .fxbar .opt{margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .fxbar .opt label{display:flex;gap:6px;align-items:center}
 .fxbar input[type=number]{width:4.2em;background:var(--top);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
@@ -209,6 +214,11 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .strip .hm b{position:absolute;bottom:1px;left:3px;font-size:9px;color:var(--mc);font-weight:800}
 .bt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#333;margin-right:6px;vertical-align:1px}
 .bt.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+#chlist h4{margin:12px 0 4px;font-size:12px;color:var(--mute);letter-spacing:.05em;text-transform:none}
+#chlist .it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #26262a}
+#chlist .it button{height:32px;border-radius:5px;background:var(--pan2);border:1px solid var(--line);font-size:12px;font-weight:600;padding:0 10px}
+#chlist .it.cur{color:var(--gold)}
+#chlist .it small{color:var(--mute);margin-left:6px}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
@@ -239,7 +249,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 <body>
 <div id="warn">YouTube will not play on a page opened from a file. Open the mixer from its web link instead.</div>
 <div class="top">
-  <div class="logo">YOUTUBE <span>MIXER</span></div>
+  <div class="logo">DJ DASH <span>· YOUTUBE MIXER</span></div>
   <button class="tbtn" id="auto" aria-pressed="true">Auto mix</button>
   <label class="tset">Fade <input type="range" id="kF" min="2" max="20" step="1"><output id="oF" class="mono"></output></label>
   <button class="tbtn" id="bstb">Booster</button>
@@ -351,6 +361,12 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
     <button class="tbtn" id="bclose">Close</button>
   </div>
 </div>
+<div id="chooser" class="bpanel" hidden role="dialog" aria-labelledby="chh"><div class="bin">
+  <h3 id="chh">Choose a sound for pad <span id="chn"></span></h3>
+  <p class="small">All of these are real recordings shared free for any use on Freesound.org. Press ▶ to listen, then Use.</p>
+  <div id="chlist"></div>
+  <div class="row"><button class="tbtn" id="chown">Use my own sound file…</button><button class="tbtn" id="chclose">Close</button></div>
+</div></div>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -700,51 +716,98 @@ $('cutm').value=cfg.cutm;$('cutm').onchange=()=>{const v=+$('cutm').value;if(v>=
 let ac=null;
 function ctx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
 function out(v){const g=ac.createGain();g.gain.value=v*cfg.master/100;g.connect(ac.destination);return g}
-function noise(sec){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*sec),ac.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=b;return n}
-const FX={
-  horn,
-  siren(){if(!ctx())return;const t=ac.currentTime,g=out(.16),o=ac.createOscillator();o.type='square';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.connect(f);f.connect(g);
-    for(let k=0;k<4;k++){o.frequency.setValueAtTime(600,t+k*.5);o.frequency.linearRampToValueAtTime(1200,t+k*.5+.25);o.frequency.linearRampToValueAtTime(600,t+k*.5+.5)}
-    g.gain.setValueAtTime(g.gain.value,t+1.8);g.gain.linearRampToValueAtTime(0,t+2);o.start(t);o.stop(t+2)},
-  laser(){if(!ctx())return;const t=ac.currentTime;[0,.16,.32].forEach(s=>{const g=out(.18),o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(2400,t+s);o.frequency.exponentialRampToValueAtTime(90,t+s+.22);g.gain.setValueAtTime(g.gain.value,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+.24);o.connect(g);o.start(t+s);o.stop(t+s+.25)})},
-  rewind(){if(!ctx())return;const t=ac.currentTime,g=out(.2),n=noise(1.2),f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=6;f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(200,t+1.1);
-    const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(40,t+1.1);const og=ac.createGain();og.gain.value=.4;o.connect(og);og.connect(g);
-    n.connect(f);f.connect(g);g.gain.setValueAtTime(g.gain.value,t+.9);g.gain.linearRampToValueAtTime(0,t+1.15);n.start(t);o.start(t);n.stop(t+1.2);o.stop(t+1.2)},
-  boom(){if(!ctx())return;const t=ac.currentTime,g=out(.9),o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(38,t+.9);g.gain.setValueAtTime(g.gain.value,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g);o.start(t);o.stop(t+1.5);
-    const n=noise(.2),ng=out(.25),nf=ac.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;n.connect(nf);nf.connect(ng);ng.gain.setValueAtTime(ng.gain.value,t);ng.gain.exponentialRampToValueAtTime(.001,t+.2);n.start(t)},
-  scratch(){if(!ctx())return;const t=ac.currentTime,g=out(.35),n=noise(1),f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=3;n.connect(f);f.connect(g);g.gain.value=0;
-    [[0,.12,500,2200],[.14,.1,2200,600],[.3,.12,500,2400],[.44,.16,2400,400]].forEach(([s,l,a,b])=>{f.frequency.setValueAtTime(a,t+s);f.frequency.linearRampToValueAtTime(b,t+s+l);g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.35*cfg.master/100,t+s+.02);g.gain.linearRampToValueAtTime(0,t+s+l)});
-    n.start(t);n.stop(t+.7)}
-};
-function horn(){
-  if(!ctx())return;
-  const t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=2200;f.connect(g);g.connect(ac.destination);
-  g.gain.value=0;const vol=0.22*cfg.master/100;
-  [[0,.14],[.18,.14],[.36,.14],[.54,.6]].forEach(([s,l])=>{g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(vol,t+s+.02);g.gain.setValueAtTime(vol,t+s+l-.04);g.gain.linearRampToValueAtTime(0,t+s+l)});
-  [440,443,554,660].forEach(fr=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+1.2)});
-}
+
 
 
 /* ---------- samples: your own sound files, with built-in stand-ins ---------- */
-const PADS=[['horn','Air horn','#ffb23f'],['siren','Siren','#ff6a4d'],['laser','Laser','#3d9bff'],['rewind','Rewind','#c06bff'],['boom','Boom','#38d39f'],['scratch','Scratch','#ffd23f']];
+/* Real recordings, all Creative Commons 0 (free for any use), from Freesound.org. The name after each is the person who shared it. */
+const FS='https://cdn.freesound.org/previews/';
+const LIB=[
+  ['horn1','Air horn','Horns','528/528807_3482490-hq.mp3','pfranzen'],
+  ['horn2','DJ air horn (long)','Horns','547/547020_7295304-hq.mp3','neopolitansixth'],
+  ['horn3','Jungle air horn (very long)','Horns','741/741844_1803038-hq.mp3','the_mred'],
+  ['sir1','Dub siren (short)','Sirens','266/266914_4630311-hq.mp3','matze73'],
+  ['sir2','Dub siren','Sirens','187/187768_3108434-hq.mp3','zoltan87'],
+  ['sir3','Dub siren 2','Sirens','882/882921_19512113-hq.mp3','Qvantor'],
+  ['rw1','Record rewind','Rewinds','178/178555_2551263-hq.mp3','richienoodles'],
+  ['rw2','Tape rewind','Rewinds','372/372876_903807-hq.mp3','simplewave'],
+  ['dr1','Bomb drop','Drops & booms','361/361592_3424781-hq.mp3','Dasgoat'],
+  ['dr2','Sub drop','Drops & booms','866/866519_17675683-hq.mp3','CAT-FOX_ALEX'],
+  ['dr3','Short sub drop','Drops & booms','802/802130_17255508-hq.mp3','ScythicBlade'],
+  ['dr4','Boom','Drops & booms','608/608429_3242538-hq.mp3','TGN.LiveOrganism'],
+  ['dr5','Explosion','Drops & booms','132/132833_2430516-hq.mp3','Bekir_VirtualDJ'],
+  ['up1','Riser','Risers','683/683667_7614679-hq.mp3','CogFireStudios'],
+  ['up2','White-noise uplifter','Risers','620/620818_6998976-hq.mp3','SkyernAklea'],
+  ['cr1','Crowd cheer','Crowd','182/182571_71257-hq.mp3','qubodup'],
+  ['cr2','Cheer and applause','Crowd','139/139972_968325-hq.mp3','jessepash'],
+  ['cr3','Big crowd cheer (long)','Crowd','397/397434_4019029-hq.mp3','FoolBoyMedia'],
+  ['cr4','Hey! (group shout)','Crowd','527/527740_6652872-hq.mp3','khenshom'],
+  ['wh1','Whistle blow','Whistles','218/218318_1480854-hq.mp3','SpliceSound'],
+  ['wh2','Short whistle','Whistles','538/538422_11966684-hq.mp3','Rosa-Orenes256'],
+  ['vo1','"This... is your deejay"','Voices','176/176319_2876145-hq.mp3','pinarello18'],
+  ['vo2','"Rock the house"','Voices','75/75238_1155432-hq.mp3','glennp61'],
+  ['vo3','"Ladies and gentlemen, please welcome…"','Voices','264/264351_1038806-hq.mp3','unfa'],
+  ['lz1','Laser','Lasers','77/77088_1023453-hq.mp3','Defunct3'],
+  ['lz2','Laser x3','Lasers','214/214990_2737063-hq.mp3','peridactyloptrix']];
+const LIBI=Object.fromEntries(LIB.map(l=>[l[0],l]));
+const PAD_DEF=['horn1','sir1','rw1','dr1','up1','cr1','wh1','cr4'];
+const PAD_COL=['#ffb23f','#ff6a4d','#c06bff','#38d39f','#3d9bff','#ffd23f','#f0f0f3','#ff5a9e'];
+if(!Array.isArray(cfg.pads)||cfg.pads.length!==8||cfg.pads.some(v=>!LIBI[v]))cfg.pads=PAD_DEF.slice();
+const PADS=cfg.pads.map((id,i)=>[id,LIBI[id][1],PAD_COL[i],FS+LIBI[id][3]]).concat([['tag','DJ Dash','#ffffff',null]]);
+const defs={},playingPad={},libBlobs={};
+const TAG=PADS.length-1;
 const custom={},bufs={};
 const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('ytm',1);r.onupgradeneeded=()=>r.result.createObjectStore('pads');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('pads','readwrite');v==null?t.objectStore('pads').delete(k):t.objectStore('pads').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbAll(){const db=await idb();return new Promise(res=>{const out={},t=db.transaction('pads','readonly'),c=t.objectStore('pads').openCursor();c.onsuccess=()=>{const r=c.result;if(r){out[r.key]=r.value;r.continue()}else res(out)};c.onerror=()=>res(out)})}
 function renderPads(){
-  $('pads').innerHTML=PADS.map(([k,n,c],i)=>{const cu=custom[i];return '<div class="pad" data-p="'+i+'" style="--pc:'+c+'"><button class="pl" data-play="'+i+'" title="Key '+(i+1)+'">'+esc(cu?cu.name:n)+'<small>'+(cu?'your sound':'built-in')+' · '+(i+1)+'</small></button><button class="ld" data-load="'+i+'" title="Load your own sound file for this pad" aria-label="Load a sound for pad '+(i+1)+'">⤒</button></div>'}).join('');
+  $('pads').innerHTML=PADS.map(([k,n,c],i)=>{const cu=custom[i];return '<div class="pad" data-p="'+i+'" style="--pc:'+c+'"><button class="pl" data-play="'+i+'" title="Key '+(i+1)+'">'+esc(cu?cu.name:n)+'<small>'+(i===TAG?(cu?'your tag · echo · 9':'press ● to record · 9'):(cu?'your sound':defs[i]?'ready':'loading…')+' · '+(i+1))+'</small></button>'+(i===TAG?'<button class="ld rec" data-rec="1" title="Record the DJ tag with the laptop microphone (up to 4 seconds)" aria-label="Record the DJ tag">●</button>':'')+'<button class="ld" data-load="'+i+'" title="Choose the sound for this pad" aria-label="Choose a sound for pad '+(i+1)+'">⤒</button></div>'}).join('');
 }
 async function playPad(i){
   const el=document.querySelector('[data-play="'+i+'"]');if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),180)}
-  const cu=custom[i];
-  if(!cu){FX[PADS[i][0]]();return}
   if(!ctx())return;
+  const cur=playingPad[i];
+  if(cur&&ac.currentTime-cur.t<0.12)return;
+  if(cur&&cur.long){try{cur.src.stop()}catch(e){}delete playingPad[i];return}
+  if(i===TAG&&!custom[i]){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('D J Dash!');u.rate=0.9;u.pitch=0.6;u.volume=cfg.master/100;speechSynthesis.speak(u)}catch(e){}return}
+  const blob=custom[i]?custom[i].blob:defs[i];
+  if(!blob){toast('That sound is still loading. Check the internet connection.');loadDefaults();return}
   try{
-    if(!bufs[i])bufs[i]=await ac.decodeAudioData(await cu.blob.arrayBuffer());
-    const s=ac.createBufferSource();s.buffer=bufs[i];s.connect(out(1));s.start();
-  }catch(e){toast('Could not play that sound file. Try an MP3 or WAV.')}
+    if(!bufs[i])bufs[i]=await ac.decodeAudioData(await blob.arrayBuffer());
+    const src=ac.createBufferSource();src.buffer=bufs[i];const o=out(1);src.connect(o);
+    if(i===TAG){const dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();dl.delayTime.value=0.3;fb.gain.value=0.45;lp.type='lowpass';lp.frequency.value=2500;wet.gain.value=0.6;
+      src.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(o);setTimeout(()=>{try{fb.disconnect();wet.disconnect()}catch(e){}},bufs[i].duration*1000+4000)}
+    src.start();
+    playingPad[i]={src,t:ac.currentTime,long:bufs[i].duration>3};src.onended=()=>{if(playingPad[i]?.src===src)delete playingPad[i]};
+  }catch(e){toast('Could not play that sound. Try an MP3 or WAV.')}
 }
-let padTarget=null;
+function setPadSample(i,libId){
+  cfg.pads[i]=libId;saveCfg();const l=LIBI[libId];PADS[i]=[libId,l[1],PAD_COL[i],FS+l[3]];
+  delete defs[i];delete bufs[i];if(custom[i]){delete custom[i];idbPut(i,null).catch(()=>{})}renderPads();loadDefaults();
+}
+async function libBlob(id){
+  if(libBlobs[id])return libBlobs[id];const url=FS+LIBI[id][3],key='u:'+url;
+  try{const db=await idbAll();if(db[key]?.blob)return libBlobs[id]=db[key].blob}catch(e){}
+  const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);const b=await r.blob();idbPut(key,{blob:b}).catch(()=>{});return libBlobs[id]=b;
+}
+async function loadDefaults(){
+  for(let i=0;i<8;i++){if(defs[i])continue;try{defs[i]=await libBlob(cfg.pads[i])}catch(e){}renderPads()}
+}
+document.addEventListener('pointerdown',()=>{if(!ctx())return;PADS.forEach(async(p,i)=>{const b=custom[i]?custom[i].blob:defs[i];if(b&&!bufs[i])try{bufs[i]=await ac.decodeAudioData(await b.arrayBuffer())}catch(e){}})},{once:true});
+let padTarget=null,prevSrc=null;
+function openChooser(i){
+  $('chn').textContent=(i+1);const cats=[...new Set(LIB.map(l=>l[2]))];
+  $('chlist').innerHTML=cats.map(c=>'<h4>'+esc(c)+'</h4>'+LIB.filter(l=>l[2]===c).map(l=>'<div class="it'+(cfg.pads[i]===l[0]&&!custom[i]?' cur':'')+'"><button data-pv="'+l[0]+'" aria-label="Listen">▶</button><span>'+esc(l[1])+'<small>by '+esc(l[4])+'</small></span><button data-use="'+l[0]+'">'+(cfg.pads[i]===l[0]&&!custom[i]?'On this pad':'Use')+'</button></div>').join('')).join('');
+  $('chooser').hidden=false;
+}
+$('chlist').addEventListener('click',async e=>{
+  const pv=e.target.closest('[data-pv]'),us=e.target.closest('[data-use]');
+  if(pv){if(!ctx())return;try{if(prevSrc)prevSrc.stop()}catch(x){}pv.textContent='…';try{const b=await ac.decodeAudioData(await (await libBlob(pv.dataset.pv)).arrayBuffer());const src=ac.createBufferSource();src.buffer=b;src.connect(out(1));src.start();prevSrc=src;setTimeout(()=>{try{src.stop()}catch(x){}},6000)}catch(x){toast('Could not load that sound.')}pv.textContent='▶'}
+  if(us){setPadSample(padTarget,us.dataset.use);$('chooser').hidden=true;try{prevSrc&&prevSrc.stop()}catch(x){}toast('Pad '+(padTarget+1)+': '+LIBI[us.dataset.use][1]+'.')}
+});
+$('chown').onclick=()=>{$('chooser').hidden=true;$('padfile').value='';$('padfile').click()};
+$('chclose').onclick=()=>{$('chooser').hidden=true;try{prevSrc&&prevSrc.stop()}catch(x){}};
+$('chooser').addEventListener('click',e=>{if(e.target===$('chooser'))$('chclose').click()});
 async function setPad(i,file){
   if(!file||!/^audio\//.test(file.type)&&!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)){toast('That is not a sound file. Use an MP3 or WAV.');return}
   const name=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,40);
@@ -752,17 +815,44 @@ async function setPad(i,file){
   try{await idbPut(i,{name,blob:file})}catch(e){toast('Loaded for now, but this browser would not save it for next time.');return}
   toast('"'+name+'" is on pad '+(i+1)+'. It stays there next time.');
 }
+let recording=null;
+async function recordTag(btn){
+  if(recording){recording.stop();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){toast('Chrome did not allow the microphone. Click the icon left of the address bar and allow it.',7000);return}
+  const mr=new MediaRecorder(stream),parts=[];recording=mr;btn.classList.add('on');btn.textContent='■';
+  toast('Recording… shout "DJ Dash!" now. It stops by itself after 4 seconds.',4500);
+  mr.ondataavailable=e=>parts.push(e.data);
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());recording=null;
+    const blob=new Blob(parts,{type:mr.mimeType||'audio/webm'});
+    const trimmed=await trimSilence(blob).catch(()=>blob);
+    custom[TAG]={name:'DJ Dash',blob:trimmed};delete bufs[TAG];renderPads();
+    try{await idbPut(TAG,{name:'DJ Dash',blob:trimmed})}catch(e){}
+    toast('Tag saved. Press the DJ Dash pad (or key 9) to hear it with the echo.')};
+  mr.start();setTimeout(()=>{if(mr.state==='recording')mr.stop()},4000);
+}
+/* cut the quiet bit before and after the shout, so the tag fires instantly */
+async function trimSilence(blob){
+  if(!ctx())return blob;const b=await ac.decodeAudioData(await blob.arrayBuffer()),d=b.getChannelData(0),sr=b.sampleRate;
+  let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));const th=pk*0.08;
+  let a=0,z=d.length-1;while(a<d.length&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th)z--;
+  a=Math.max(0,a-Math.round(sr*0.02));z=Math.min(d.length-1,z+Math.round(sr*0.15));
+  const n=z-a+1,g=pk>0?0.9/pk:1,ab=new ArrayBuffer(44+n*2),dv=new DataView(ab),w=(o,s)=>{for(let k=0;k<s.length;k++)dv.setUint8(o+k,s.charCodeAt(k))};
+  w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+  for(let k=0;k<n;k++)dv.setInt16(44+k*2,Math.max(-1,Math.min(1,d[a+k]*g))*32767,true);
+  return new Blob([ab],{type:'audio/wav'});
+}
 $('pads').addEventListener('click',e=>{
+  const r=e.target.closest('[data-rec]');if(r){recordTag(r);return}
   const p=e.target.closest('[data-play]');if(p){playPad(+p.dataset.play);return}
-  const l=e.target.closest('[data-load]');if(l){padTarget=+l.dataset.load;$('padfile').value='';$('padfile').click()}
+  const l=e.target.closest('[data-load]');if(l){padTarget=+l.dataset.load;if(padTarget===TAG){$('padfile').value='';$('padfile').click()}else openChooser(padTarget)}
 });
-$('pads').addEventListener('contextmenu',e=>{const p=e.target.closest('[data-p]');if(!p||!custom[+p.dataset.p])return;e.preventDefault();const i=+p.dataset.p;delete custom[i];delete bufs[i];idbPut(i,null).catch(()=>{});renderPads();toast('Pad '+(i+1)+' is back to its built-in sound.')});
+$('pads').addEventListener('contextmenu',e=>{const p=e.target.closest('[data-p]');if(!p||!custom[+p.dataset.p])return;e.preventDefault();const i=+p.dataset.p;delete custom[i];delete bufs[i];idbPut(i,null).catch(()=>{});renderPads();toast('Pad '+(i+1)+' is back to its standard sound.')});
 $('padfile').addEventListener('change',()=>{const f=$('padfile').files[0];if(f&&padTarget!=null)setPad(padTarget,f)});
 $('pads').addEventListener('dragover',e=>{const p=e.target.closest('.pad');if(!p||![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();p.classList.add('drop')});
 $('pads').addEventListener('dragleave',e=>{const p=e.target.closest('.pad');if(p&&!p.contains(e.relatedTarget))p.classList.remove('drop')});
 $('pads').addEventListener('drop',e=>{const p=e.target.closest('.pad');if(!p)return;e.preventDefault();p.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)setPad(+p.dataset.p,f)});
 renderPads();
-idbAll().then(all=>{for(const[k,v]of Object.entries(all))if(v&&v.blob)custom[k]=v;renderPads()}).catch(()=>{});
+idbAll().then(all=>{for(const[k,v]of Object.entries(all))if(/^\d+$/.test(k)&&v&&v.blob)custom[k]=v;renderPads()}).catch(()=>{}).finally(loadDefaults);
 
 /* ---------- Booster (Chrome extension) ---------- */
 let ext=false;
@@ -919,7 +1009,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea'))return;
   if(e.key==='n'||e.key==='N'||e.key==='ArrowRight'){e.preventDefault();mix()}
   if(e.key===' '){e.preventDefault();const L=live(),d=D[L];if(!d.ready)return;if(playing(L))d.p.pauseVideo();else if(d.item)d.p.playVideo()}
-  if(/^[1-6]$/.test(e.key))playPad(+e.key-1);
+  if(/^[1-9]$/.test(e.key))playPad(+e.key-1);
   if(e.key==='t'||e.key==='T')tease({deck:1-live()});
 });
 setX(x);renderQ();renderAll();fetchTitles();
