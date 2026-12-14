@@ -151,6 +151,8 @@ input.vert::-moz-range-thumb{width:34px;height:18px;border-radius:3px;background
 .fxbar input[type=number]{width:4.2em;background:var(--top);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
 .fxbar input[type=checkbox]{accent-color:var(--go);width:16px;height:16px}
 .fxbar input[type=range]{width:90px;accent-color:var(--gold)}
+.fxbar select{background:var(--top);border:1px solid var(--line);border-radius:5px;padding:4px 6px;color:var(--ink)}
+.fxbar label[hidden]{display:none}
 
 /* library */
 .lib{padding:0 0 40px}
@@ -348,7 +350,8 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="pads" id="pads"></div><input type="file" id="padfile" accept="audio/*" hidden>
   <div class="opt">
     <label>Tease for <input type="range" id="tz" min="4" max="20" step="1"><output id="oTz" class="mono"></output></label>
-    <label title="How far the playing song drops during a tease. 50% = both equal, 100% = the playing song goes silent">Tease level <input type="range" id="tzl" min="40" max="100" step="5"><output id="oTzl" class="mono"></output></label>
+    <label title="Cut-in: the playing song pauses during the tease and carries on where it stopped. Blend: both play together.">Tease style <select id="tzm"><option value="cut">Cut-in (pause song)</option><option value="blend">Blend over</option></select></label>
+    <label id="tzlw" title="Blend only: how far the playing song drops during a tease. 50% = both equal, 100% = the playing song goes silent">Tease level <input type="range" id="tzl" min="40" max="100" step="5"><output id="oTzl" class="mono"></output></label>
     <label>Start songs at <input type="number" id="st" min="0" max="300" step="5"> s</label>
     <label><input type="checkbox" id="cut"> Shorten songs to <input type="number" id="cutm" min="0.5" max="15" step="0.5"> min</label>
   </div>
@@ -412,7 +415,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('ytm.'+k);return v==null?d:J
 let toastT;function toast(m,ms=4500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
 if(location.protocol==='file:')$('warn').style.display='block';
 
-const cfg=Object.assign({tzAmt:80,cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
+const cfg=Object.assign({tzMode:'cut',tzAmt:80,cueVol:70,hp:'',xf:8,st:0,auto:true,cut:false,cutm:3,master:100,chA:85,chB:85,x:0,tz:8},ls.get('cfg',{}));
 const saveCfg=()=>ls.set('cfg',cfg);
 let queue=ls.get('queue',[]),hist=ls.get('hist',[]),bpmDb=ls.get('bpm',{});
 const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,100));try{if(libTab==='h')renderHist()}catch(e){}};
@@ -655,10 +658,22 @@ async function tease(src){
       if(Math.abs(curT(o)-at)>0.15)try{d.p.seekTo(at,true)}catch(e){}
       rise=350;
     }else if(Math.abs(curT(o)-at)>1){try{d.p.seekTo(at,true)}catch(e){}}
-    await slide(xt,rise);
-    await sleep(Math.max(1,cfg.tz-rise/1000-1.5)*1000);
-    await slide(x0,1500);
+    if(cfg.tzMode==='cut'&&playing(L)){
+      /* Cut-in: the song on air dips out fast and pauses, the tease plays alone, then the song picks up where it stopped */
+      const side=o===1?1:0;
+      await slide(side,tb!=null?220:300);
+      try{D[L].p.pauseVideo()}catch(e){}
+      await sleep(Math.max(1,cfg.tz-0.6)*1000);
+      try{D[L].p.playVideo()}catch(e){}
+      await waitPlaying(L,4000);
+      await slide(x0,350);
+    }else{
+      await slide(xt,rise);
+      await sleep(Math.max(1,cfg.tz-rise/1000-1.5)*1000);
+      await slide(x0,1500);
+    }
   }finally{
+    if(cfg.tzMode==='cut'&&D[L].item&&!playing(L)&&st(L)===2){try{D[L].p.playVideo()}catch(e){}setX(x0)}
     try{d.p.pauseVideo();d.p.seekTo(at,true)}catch(e){}
     if(temp){
       if(prev){d.item=prev.item;d.queued=prev.queued;try{d.p.cueVideoById({videoId:prev.item.id,startSeconds:startOf(prev.item)})}catch(e){}}
@@ -754,7 +769,8 @@ $('xf').addEventListener('change',()=>{
 
 /* top settings */
 {const M=$('kM'),F=$('kF'),Z=$('tz'),ZL=$('tzl');M.value=cfg.master;F.value=cfg.xf;Z.value=cfg.tz;ZL.value=cfg.tzAmt;
-ZL.addEventListener('input',()=>{cfg.tzAmt=+ZL.value;$('oTzl').textContent=cfg.tzAmt+'%';saveCfg()});$('oTzl').textContent=cfg.tzAmt+'%';
+ZL.addEventListener('input',()=>{cfg.tzAmt=+ZL.value;$('oTzl').textContent=cfg.tzAmt+'%';saveCfg()});
+const TM=$('tzm');TM.value=cfg.tzMode;$('tzlw').hidden=cfg.tzMode==='cut';TM.addEventListener('change',()=>{cfg.tzMode=TM.value;$('tzlw').hidden=cfg.tzMode==='cut';saveCfg();toast(cfg.tzMode==='cut'?'Cut-in: the song pauses during a tease and carries on where it stopped.':'Blend: the tease plays over the song.')});$('oTzl').textContent=cfg.tzAmt+'%';
 const dr=()=>{$('oM').textContent=cfg.master+'%';$('oF').textContent=cfg.xf+' s';$('oTz').textContent=cfg.tz+' s'};dr();
 M.addEventListener('input',()=>{cfg.master=+M.value;apply();dr();saveCfg()});
 F.addEventListener('input',()=>{cfg.xf=+F.value;dr();saveCfg()});
