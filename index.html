@@ -290,7 +290,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="how">Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM.</div>
   <table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table>
 </section>
-<div id="loader"><div id="pL"></div></div>
+<div id="loader"></div>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -365,7 +365,7 @@ function parse(text){
     const h=u.hostname.replace(/^www\.|^m\./,'');let id=null;
     if(h==='youtu.be')id=u.pathname.slice(1,12);
     else if(/youtube\.com$/.test(h)){id=u.searchParams.get('v');const m=u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{11})/);if(m)id=m[2];
-      const l=u.searchParams.get('list');if(l&&!id&&!/^RD/.test(l))lists.push(l)}
+      const l=u.searchParams.get('list');if(l&&!/^(WL|LL|LM)$/.test(l)){lists.push(l);id=null}else if(l)toast('That is one of your private lists. Make a copy as a public or unlisted playlist, then paste its link.',7000)}
     if(id&&/^[\w-]{11}$/.test(id))vids.push(id);
   }
   return{vids,lists};
@@ -400,14 +400,20 @@ window.onYouTubeIframeAPIReady=()=>{
       onReady:()=>{D[i].ready=true;D[i].vol=-1;apply();if(D[0].ready&&D[1].ready)preload()},
       onStateChange:e=>onState(i,e.data),onError:e=>onErr(i,e.data)}});
   });
-  loader=new YT.Player('pL',{width:200,height:200,playerVars:{origin:location.origin},events:{onStateChange:e=>{if(e.data===5&&loaderJob){const ids=loader.getPlaylist()||[];loaderJob(ids);loaderJob=null}}}});
 };
 {const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Could not reach YouTube. Check the internet connection.',8000);document.head.appendChild(s)}
 function loadPlaylist(list){return new Promise(res=>{
-  if(!loader?.cuePlaylist){res([]);return}
-  const t=setTimeout(()=>{loaderJob=null;res([])},10000);
-  loaderJob=ids=>{clearTimeout(t);res(ids)};
-  try{loader.cuePlaylist({listType:'playlist',list})}catch(e){clearTimeout(t);res([])}})}
+  if(!window.YT?.Player){res([]);return}
+  const host=$('loader'),box=document.createElement('div');host.appendChild(box);
+  let p=null,done=false;
+  const fin=ids=>{if(done)return;done=true;clearTimeout(t);setTimeout(()=>{try{p.destroy()}catch(e){}box.remove()},50);res(ids||[])};
+  const t=setTimeout(()=>fin(p?.getPlaylist?.()),15000);
+  const grab=()=>{const ids=p.getPlaylist?.();if(ids&&ids.length)fin(ids)};
+  p=new YT.Player(box,{width:200,height:200,playerVars:{origin:location.origin},events:{
+    onReady:()=>{try{p.cuePlaylist({listType:'playlist',list})}catch(e){fin([])}},
+    onStateChange:()=>grab(),onError:()=>fin(p.getPlaylist?.())}});
+  toast('Reading the playlist…',3000);
+})}
 
 function onState(i,s){
   const d=D[i];
@@ -436,12 +442,15 @@ function load(i,item,play){
 }
 function preload(){
   if(busy()||!D[0].ready||!D[1].ready)return;
-  const o=1-live(),d=D[o];
+  const L=live(),o=1-L,d=D[o],dl=D[L];
+  if(!playing(L)&&!playing(o)&&!dl.item&&queue[0]&&!(d.item&&d.queued&&d.item.id===queue[0].id))load(L,queue[0],false);
   if(playing(o))return renderGo();
-  const nx=queue[0];
+  const res=dl.queued&&!playing(L)&&dl.item?dl.item.id:null;
+  const nx=queue.find(q=>q.id!==res);
   if(nx&&!(d.item&&(!d.queued||d.item.id===nx.id)))load(o,nx,false);
   renderGo();
 }
+function restage(){D.forEach(d=>{if(d.queued&&!d.tz&&!playing(d.i)&&st(d.i)!==3){d.item=null;d.queued=false;try{d.p.stopVideo()}catch(e){}}});preload()}
 function waitPlaying(i,ms){return new Promise(res=>{
   if(playing(i))return res(true);
   const t=setTimeout(()=>res(playing(i)),ms);
@@ -456,7 +465,10 @@ function slide(to,ms){return new Promise(res=>{const x0=x,t0=performance.now();c
 async function mix(){
   if(busy()||!D[0].ready||!D[1].ready)return;
   const from=live(),to=1-from,T=D[to];
-  if(!playing(0)&&!playing(1)&&D[from].item){try{D[from].p.playVideo()}catch(e){}return}
+  if(!playing(0)&&!playing(1)){
+    if(!D[from].item&&queue.length){load(from,queue[0],true);return}
+    if(D[from].item){try{D[from].p.playVideo()}catch(e){}return}
+  }
   if(!playing(to)){
     if(T.item&&(!T.queued||queue[0]?.id===T.item.id)){try{T.p.playVideo()}catch(e){}}
     else if(queue.length)load(to,queue[0],true);
@@ -732,10 +744,7 @@ $('queue').addEventListener('click',e=>{
   if(a==='up'&&i>0)[queue[i-1],queue[i]]=[queue[i],queue[i-1]];
   if(a==='rm')queue.splice(i,1);
   if(a==='now'){const[x0]=queue.splice(i,1);queue.unshift(x0)}
-  save();renderQ();
-  const o=1-live();
-  if(D[o].queued&&!playing(o)&&D[o].item?.id!==queue[0]?.id){D[o].item=null;D[o].queued=false}
-  preload();
+  save();renderQ();restage();
   if(a==='now')setTimeout(mix,300);
 });
 function renderAll(){renderDeck(0);renderDeck(1);renderGo()}
