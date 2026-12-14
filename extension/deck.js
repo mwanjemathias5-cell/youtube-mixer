@@ -128,7 +128,7 @@
     if (m.cmd === 'eq') { eq = { low: +m.low || 0, mid: +m.mid || 0, high: +m.high || 0 }; const e = await ensure(); applyEq(); send({ type: 'eq', err: e }); }
     if (m.cmd === 'route') { await ensure(); const r = await route(m.label); send({ type: 'route', label: m.label, err: r }); }
     if (m.cmd === 'bpm') { send({ type: 'bpm-start', id: m.id }); const r = await measure(m.seconds || 14); send(Object.assign({ type: 'bpm', id: m.id }, r)); }
-    if (m.cmd === 'ping') send({ type: 'hello', version: '1.1.0', on: !!src });
+    if (m.cmd === 'ping') send({ type: 'hello', version: '1.2.0', on: !!src });
   });
-  send({ type: 'hello', version: '1.1.0', on: false });
+  send({ type: 'hello', version: '1.2.0', on: false });
 })();

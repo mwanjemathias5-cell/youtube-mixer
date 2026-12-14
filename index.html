@@ -219,6 +219,19 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 #chlist .it button{height:32px;border-radius:5px;background:var(--pan2);border:1px solid var(--line);font-size:12px;font-weight:600;padding:0 10px}
 #chlist .it.cur{color:var(--gold)}
 #chlist .it small{color:var(--mute);margin-left:6px}
+.ai{border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--a) 8%,var(--pan)),color-mix(in srgb,var(--b) 8%,var(--pan)))}
+.aih{display:flex;gap:10px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.aih h2{margin:0;font-size:14px;letter-spacing:.04em}
+#aist{font-size:12px;color:var(--mute);margin-right:auto}
+#aiauto[aria-pressed=true]{background:#123a2d;border-color:var(--go);color:var(--go)}
+.aitips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;padding:0 14px 10px}
+.tip{background:var(--top);border:1px solid var(--line);border-left:4px solid var(--b);border-radius:6px;padding:8px 10px;display:grid;gap:4px}
+.tip b{font-size:14px}.tip span{font-size:12px;color:var(--mute)}
+.tip div{display:flex;gap:6px;margin-top:2px}
+.tip button{height:30px;padding:0 12px;border-radius:5px;border:1px solid var(--line);background:var(--pan2);font-weight:600;font-size:12px}
+.tip button.go{background:var(--b);border-color:var(--b);color:#16061f}
+.ai details{padding:0 14px 10px;font-size:12px;color:var(--mute)}
+.ai textarea{width:100%;margin-top:6px;background:var(--top);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;color:var(--ink)}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
@@ -332,9 +345,14 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   </div>
 </div>
 
+<section class="ai" id="ai" hidden>
+  <div class="aih"><h2>AI DJ</h2><span id="aist"></span><button class="tbtn" id="aiask">Ask AI DJ</button><button class="tbtn" id="aiauto" aria-pressed="false" title="Offer tips automatically when a song starts and before it ends">Auto tips</button></div>
+  <div class="aitips" id="aitips"></div>
+  <details><summary>Desh's notes for the AI DJ</summary><textarea id="ainotes" rows="3" placeholder="For example: start with Ugandan hits, save amapiano for after 9pm, no teases longer than 8 seconds, crowd loves Eddy Kenzo."></textarea></details>
+</section>
 <section class="lib">
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
-    <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button></form>
+    <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
   <div class="how">Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known.</div>
   <table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table>
@@ -582,6 +600,7 @@ async function mix(){
     const ok=await waitPlaying(to,45000);
     if(!ok){if(!T.item){mixing=false;if(queue.length)setTimeout(mix,400);return}toast('Deck '+(to?'B':'A')+"'s song has not started after 45 seconds. Check that deck's video, then press MIX again.",8000);return}
     await slide(to,(playing(from)?cfg.xf:1.5)*1000);
+    logEv('mix',{from:D[from].item?nameOf(D[from].item):null,to:nameOf(D[to].item),bpmFrom:D[from].item?bpmOf(D[from].item.id):null,bpmTo:bpmOf(D[to].item.id)});
     if(D[from].item)retire(from);
     cfg.x=x;saveCfg();
   }finally{mixing=false;renderAll();setTimeout(preload,400)}
@@ -603,6 +622,7 @@ async function tease(src){
   /* on-beat entry: aim the mark at a beat of the song on air at least 1.5 s from now */
   const g=playing(L)&&D[L].item?gridOf(D[L].item.id):null;let tb=null,pos=at;
   if(g){const p=60/g.bpm,now=curT(L);tb=g.anchor+Math.ceil((now+1.5-g.anchor)/p)*p;pos=Math.max(0,at-(tb-now))}
+  logEv('tease',{from:D[L].item?nameOf(D[L].item):null,to:nameOf(item),at:Math.round(at)});
   teasing=true;d.tz=true;
   if(wasCue){d.cue=false;tell(o,{cmd:'route',label:''});d.vol=-1;apply();renderBooster()}
   renderAll();
@@ -780,6 +800,7 @@ function renderPads(){
   $('pads').innerHTML=PADS.map(([k,n,c],i)=>{const cu=custom[i];return '<div class="pad" data-p="'+i+'" style="--pc:'+c+'"><button class="pl" data-play="'+i+'" title="Key '+(i+1)+'">'+esc(i===TAG?(cu?'DJ Desh tag':TAGS[cfg.tag][0]):(cu?cu.name:n))+'<small>'+(i===TAG?(cu?'your tag · echo · 9':'press ● to record · 9'):(cu?'your sound':defs[i]?'ready':'loading…')+' · '+(i+1))+'</small></button>'+(i===TAG?'<button class="ld rec" data-rec="1" title="Record the DJ tag with the laptop microphone (up to 4 seconds)" aria-label="Record the DJ tag">●</button>':'')+'<button class="ld" data-load="'+i+'" title="Choose the sound for this pad" aria-label="Choose a sound for pad '+(i+1)+'">⤒</button></div>'}).join('');
 }
 async function playPad(i){
+  logEv('pad',{pad:i+1,from:D[live()].item?nameOf(D[live()].item):null});
   const el=document.querySelector('[data-play="'+i+'"]');if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),180)}
   if(!ctx())return;
   const cur=playingPad[i];
@@ -909,6 +930,7 @@ function setCue(i,on){
 }
 function detect(i,auto){const d=D[i];if(!d.item){if(!auto)toast('Load a song on that deck first.');return}if(!playing(i)){if(!auto)toast('Play the song first. The Booster listens for about 14 seconds.');return}if(d.detecting)return;d.detecting=true;d.autoDet=!!auto;tell(i,{cmd:'bpm',id:d.item.id,seconds:14})}
 function renderBooster(){
+  try{renderAI()}catch(e){}
   $('bstb').classList.toggle('ok',ext);$('bstb').textContent=ext?'Booster on':'Booster';
   document.querySelectorAll('.bst').forEach(b=>b.hidden=!ext);
   $('bsetup').hidden=ext;$('bhp').hidden=!ext;
@@ -932,6 +954,113 @@ $('hpsel').onchange=()=>{cfg.hp=$('hpsel').value;saveCfg();D.forEach((d,i)=>{if(
 D.forEach((d,i)=>{d.eq={low:0,mid:0,high:0};d.T.querySelectorAll('[data-eq]').forEach(r=>{r.addEventListener('input',()=>{d.eq[r.dataset.eq]=+r.value;tell(i,{cmd:'eq',...d.eq})});r.addEventListener('dblclick',()=>{r.value=0;d.eq[r.dataset.eq]=0;tell(i,{cmd:'eq',...d.eq})})})});
 listOutputs(false);renderBooster();
 setTimeout(()=>{if(!ext)D.forEach((d,i)=>tell(i,{cmd:'ping'}))},4000);
+
+/* ---------- AI DJ: tips from Claude through the Booster (the key never reaches this page) ---------- */
+let mixLog=ls.get('mixlog',[]),aiFb=ls.get('aifb',[]),djNotes=ls.get('djnotes',''),aiOn=false,aiModel='',aiSpent=0,aiBusy=false,aiLast=0,aiTips=[],aiSession=0;
+const saveLog=()=>{ls.set('mixlog',mixLog.slice(-400));ls.set('aifb',aiFb.slice(-300))};
+function logEv(type,o){mixLog.push(Object.assign({t:Date.now(),type},o));saveLog()}
+const nameOf=it=>{const p=parseTitle(it?.title);return (p.artist?p.artist+' - ':'')+(p.song||it?.id||'')};
+const songBrief=it=>{const b=bpmDb[it.id],m=marksOf(it.id).map((v,k)=>v!=null?(k+1)+'@'+Math.round(v)+'s':null).filter(Boolean);return {id:it.id,name:nameOf(it).slice(0,70),bpm:b?Math.round(b.v):null,marks:m.length?m.join(' '):undefined}};
+function aiState(){
+  const L=live(),dk=D.map((d,i)=>d.item?{deck:i?'B':'A',onAir:i===L&&playing(i),playing:playing(i),cuedInHeadphones:!!d.cue,song:songBrief(d.item),pos:Math.round(curT(i)),left:Math.round(Math.max(0,(()=>{try{return d.p.getDuration()-curT(i)}catch(e){return 0}})()))}:{deck:i?'B':'A',empty:true});
+  const lib=queue.slice(0,40).map(songBrief);
+  const recent=mixLog.slice(-15).map(e=>({type:e.type,from:e.from,to:e.to,pad:e.pad,ago_min:Math.round((Date.now()-e.t)/60000)}));
+  const pairs={};mixLog.filter(e=>e.type==='mix'&&e.from&&e.to).forEach(e=>{const k=e.from+' → '+e.to;pairs[k]=(pairs[k]||0)+1});
+  const fb={done:aiFb.filter(f=>f.outcome==='done').slice(-12).map(f=>f.what),skipped:aiFb.filter(f=>f.outcome==='skipped').slice(-12).map(f=>f.what)};
+  return {decks:dk,library:lib,recent_moves:recent,mixes_he_has_done_before:Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>k+(v>1?' (x'+v+')':'')),tips_he_used:fb.done,tips_he_skipped:fb.skipped,pads:PADS.slice(0,9).map((p,i)=>(i+1)+'='+(i===TAG?'DJ Desh tag':p[1])),settings:{fade_s:cfg.xf,tease_s:cfg.tz,auto_mix:cfg.auto},clock:new Date().toTimeString().slice(0,5)};
+}
+const AI_SYS=`You are the co-DJ for DJ Desh at a work end-of-year party in Kampala, Uganda. The mixer plays YouTube songs on two decks (A and B) with a crossfader, a "tease" (briefly bringing a song in over the playing one from a marked moment), sample pads, and a library queue.
+Give Desh up to 3 short, practical tips for RIGHT NOW. He decides; you suggest.
+Use what you know about the songs (genre, energy, era, where the chorus or drop usually falls), the BPMs (mixes are smoothest within about 6% or at half/double time), his marks, his own notes, the mixes he has done before, and which of your past tips he used or skipped (learn his taste from these and lean towards what he uses).
+Reply with JSON only, no other text:
+{"tips":[{"type":"next|tease|drop|mix|note","song":"<library id, for next/tease/mix>","at":<seconds into that song, for tease, optional>,"pad":<1-9, for drop>,"when":"now|in 20s|at the drop|…","why":"<one short sentence, under 16 words>"}]}
+Rules: only use song ids that appear in library; never suggest the song already on air; keep energy building through the night; mention BPM when it matters.`;
+function aiTell(m){window.postMessage(Object.assign({ytmxAI:'req'},m),location.origin)}
+const aiWait={};
+window.addEventListener('message',e=>{
+  if(e.source!==window||!e.data||e.data.ytmxAI!=='res')return;const m=e.data;
+  if(m.kind==='status'){aiOn=!!m.hasKey;aiModel=m.model||'';aiSpent=m.spent||0;renderAI()}
+  if(m.kind==='answer'&&aiWait[m.id]){aiWait[m.id](m);delete aiWait[m.id]}
+});
+function aiAsk(why){
+  if(!aiOn||aiBusy)return;aiBusy=true;aiLast=Date.now();renderAI();
+  const id='q'+Date.now();
+  const user='Moment: '+why+'\nDesh\'s own notes: '+(djNotes||'(none yet)')+'\nState:\n'+JSON.stringify(aiState());
+  aiWait[id]=m=>{aiBusy=false;
+    if(m.error){aiTips=[{type:'note',why:m.error==='no-key'?'Add your Claude API key in the Booster (puzzle icon, DJ Desh Booster).':'The AI DJ could not answer: '+m.error}];renderAI();return}
+    aiSession+=m.cost||0;aiSpent=m.spent||aiSpent;
+    let j=null;try{j=JSON.parse((m.text||'').replace(/^[^{]*/,'').replace(/[^}]*$/,''))}catch(e){}
+    aiTips=(j?.tips||[]).slice(0,3).filter(t=>t&&t.type&&t.why).map(t=>({...t,key:Date.now()+Math.random()}));
+    if(!aiTips.length)aiTips=[{type:'note',why:'No tip this time.'}];
+    renderAI();
+  };
+  setTimeout(()=>{if(aiWait[id]){delete aiWait[id];aiBusy=false;aiTips=[{type:'note',why:'The AI DJ took too long. Try Ask again.'}];renderAI()}},45000);
+  aiTell({kind:'ask',id,system:AI_SYS,user,max_tokens:500});
+}
+function tipText(t){
+  const q=queue.find(x=>x.id===t.song)||D.map(d=>d.item).find(x=>x&&x.id===t.song),nm=q?parseTitle(q.title).song||'that song':'';
+  return ({next:'Next: '+nm,tease:'Tease '+nm+(t.at!=null?' from '+mmss(t.at):''),drop:'Fire pad '+t.pad+(PADS[t.pad-1]?' ('+(t.pad-1===TAG?'DJ Desh tag':PADS[t.pad-1][1])+')':''),mix:'Mix into '+nm,note:''}[t.type]||'')+(t.when&&t.type!=='note'?' · '+t.when:'');
+}
+function doTip(t){
+  const qi=queue.findIndex(x=>x.id===t.song),free=1-live();
+  if(t.type==='next'){if(qi<0)return toast('That song is not in the library any more.');if(D[free].item&&D[free].item.id===t.song)return toast('Ready on deck '+(free?'B':'A')+'. Press MIX, or play it when you like.');loadTo(free,qi)}
+  if(t.type==='tease'){if(qi>=0)tease({q:qi,at:t.at});else if(D[free].item?.id===t.song)tease({deck:free,at:t.at});else return toast('That song is not in the library any more.')}
+  if(t.type==='drop'){const p=+t.pad;if(p>=1&&p<=9)playPad(p-1)}
+  if(t.type==='mix'){if(qi>0){const[x0]=queue.splice(qi,1);queue.unshift(x0);save();renderQ();restage();setTimeout(mix,300)}else mix()}
+}
+function renderAI(){
+  const box=$('ai');if(!box)return;
+  box.hidden=!ext;
+  $('aist').textContent=!ext?'':aiOn?('AI DJ ready · '+(aiModel.replace('claude-','').replace(/-(\d)-(\d)/,' $1.$2').replace(/^./,c=>c.toUpperCase()))+' · this session ~$'+aiSession.toFixed(2)+' · total ~$'+aiSpent.toFixed(2)):'Add your Claude API key in the Booster to switch the AI DJ on.';
+  $('aiask').disabled=!aiOn||aiBusy;$('aiask').textContent=aiBusy?'Thinking…':'Ask AI DJ';
+  $('aiauto').setAttribute('aria-pressed',!!cfg.aiAuto);
+  $('aitips').innerHTML=aiTips.map((t,k)=>'<div class="tip"><b>'+esc(tipText(t)||'Tip')+'</b><span>'+esc(t.why)+'</span><div>'+(t.type!=='note'?'<button data-tip="'+k+'" class="go">Do it</button>':'')+'<button data-tskip="'+k+'">'+(t.type==='note'?'OK':'Skip')+'</button></div></div>').join('');
+}
+$('aitips')?.addEventListener('click',e=>{
+  const d=e.target.closest('[data-tip]'),s=e.target.closest('[data-tskip]');const k=d?+d.dataset.tip:s?+s.dataset.tskip:-1;const t=aiTips[k];if(!t)return;
+  const what=(tipText(t)+' — '+t.why).slice(0,140);
+  if(d){doTip(t);aiFb.push({t:Date.now(),outcome:'done',what});logEv('ai',{what})}
+  else if(t.type!=='note')aiFb.push({t:Date.now(),outcome:'skipped',what});
+  saveLog();aiTips.splice(k,1);renderAI();
+});
+$('aiask')&&($('aiask').onclick=()=>aiAsk('Desh pressed Ask'));
+$('aiauto')&&($('aiauto').onclick=()=>{cfg.aiAuto=!cfg.aiAuto;saveCfg();renderAI();toast(cfg.aiAuto?'The AI DJ will offer tips when a song starts and before it ends.':'AI DJ tips only when you press Ask.')});
+$('ainotes')&&($('ainotes').value=djNotes,$('ainotes').addEventListener('change',()=>{djNotes=$('ainotes').value.slice(0,1500);ls.set('djnotes',djNotes);toast('Notes saved. The AI DJ reads them every time.')}));
+/* auto tips: once when a song settles in on air, once about 75 s before it ends */
+let aiSeen={};
+setInterval(()=>{
+  if(!ext||!aiOn||!cfg.aiAuto||aiBusy||busy())return;const L=live(),d=D[L];if(!d.item||!playing(L))return;
+  const id=d.item.id,pos=curT(L);let left=0;try{left=d.p.getDuration()-pos}catch(e){}
+  const k=aiSeen[id]=aiSeen[id]||{};
+  if(!k.start&&pos>20&&Date.now()-aiLast>40000){k.start=1;aiAsk('A new song is on air: '+nameOf(d.item))}
+  else if(!k.end&&left>0&&left<75&&Date.now()-aiLast>30000){k.end=1;aiAsk('About '+Math.round(left)+' seconds left in '+nameOf(d.item)+'. Plan the next mix.')}
+},3000);
+setTimeout(()=>aiTell({kind:'status'}),600);
+
+/* ---------- notebook: carry Desh's history between computers ---------- */
+async function blobToB64(b){const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
+$('nbsave')&&($('nbsave').onclick=async()=>{
+  const c={...cfg};delete c.hp;
+  const nb={app:'dj-desh-mixer',v:1,saved:new Date().toISOString(),queue,hist,bpm:bpmDb,marks:marksDb,mixlog:mixLog,aifb:aiFb,notes:djNotes,cfg:c};
+  if(custom[TAG]?.blob){nb.tag={type:custom[TAG].blob.type,b64:await blobToB64(custom[TAG].blob),name:custom[TAG].name}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(nb)],{type:'application/json'}));a.download='DJ Desh notebook '+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('Notebook saved to Downloads. Open the mixer on the other computer and press Load notebook.',7000);
+});
+$('nbload')&&($('nbload').onclick=()=>{$('nbfile').value='';$('nbfile').click()});
+$('nbfile')&&$('nbfile').addEventListener('change',async()=>{
+  const f=$('nbfile').files[0];if(!f)return;let nb;try{nb=JSON.parse(await f.text())}catch(e){return toast('That file is not a DJ Desh notebook.')}
+  if(nb.app!=='dj-desh-mixer')return toast('That file is not a DJ Desh notebook.');
+  let added=0;for(const q of nb.queue||[])if(q&&q.id&&!queue.some(x=>x.id===q.id)){queue.push(q);added++}
+  Object.assign(bpmDb,nb.bpm||{},Object.fromEntries(Object.entries(bpmDb).filter(([k,v])=>v.src==='tap'||v.src==='detected')));
+  for(const[k,v]of Object.entries(nb.marks||{})){const m=marksOf(k);marksDb[k]=m.map((x,i)=>x!=null?x:(v[i]??null))}
+  const seen=new Set(mixLog.map(e=>e.t+e.type));for(const e of nb.mixlog||[])if(!seen.has(e.t+e.type))mixLog.push(e);mixLog.sort((a,b)=>a.t-b.t);
+  const seenF=new Set(aiFb.map(e=>e.t));for(const e of nb.aifb||[])if(!seenF.has(e.t))aiFb.push(e);
+  if(nb.notes&&!djNotes.includes(nb.notes))djNotes=(djNotes?djNotes+'\n':'')+nb.notes;
+  if(nb.cfg){for(const k of ['pads','tag','xf','tz','tzAmt','st','cut','cutm','aiAuto'])if(nb.cfg[k]!=null)cfg[k]=nb.cfg[k]}
+  if(nb.tag?.b64){const bin=atob(nb.tag.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const b=new Blob([u],{type:nb.tag.type||'audio/wav'});custom[TAG]={name:nb.tag.name||'DJ Desh',blob:b};delete bufs[TAG];idbPut(TAG,{name:custom[TAG].name,blob:b}).catch(()=>{})}
+  saveBpm();saveMarks();saveLog();ls.set('djnotes',djNotes);saveCfg();save();
+  toast('Notebook loaded: '+added+' new songs, '+(nb.mixlog||[]).length+' past moves, marks and BPMs. Reloading…',4000);setTimeout(()=>location.reload(),1500);
+});
 
 /* ---------- loops ---------- */
 setInterval(()=>{apply();renderMeters();D.forEach((d,i)=>renderClock(i))},60);

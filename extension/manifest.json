@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Mixer Booster",
-  "version": "1.1.0",
-  "description": "Adds headphone cueing, bass/mid/treble and BPM detection to the YouTube mixer at mwanjemathias5-cell.github.io/youtube-mixer.",
+  "name": "DJ Desh Booster",
+  "version": "1.2.0",
+  "description": "Headphone cue, low/mid/high, BPM detection and the AI DJ (with your own Claude API key, kept only in this extension) for the DJ Desh YouTube mixer.",
   "content_scripts": [
     {
       "matches": [
@@ -14,11 +14,40 @@
       ],
       "all_frames": true,
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://mwanjemathias5-cell.github.io/youtube-mixer/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start"
     }
   ],
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
     "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DJ Desh Booster",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   }
 }
