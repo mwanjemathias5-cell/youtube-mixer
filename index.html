@@ -22,7 +22,6 @@ button{cursor:pointer;border:0;background:none}
 /* console */
 .con{display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);border-radius:22px;border:1px solid var(--edge);
   background:repeating-linear-gradient(90deg,#1a1c1f 0 1px,#1d1f22 1px 3px),var(--metal);box-shadow:0 20px 60px #000a,inset 0 1px 0 #ffffff10}
-@media(max-width:980px){.con{grid-template-columns:minmax(0,1fr)}.mixer{order:3;border:0!important;border-top:1px solid var(--edge)!important}}
 .deck{padding:16px 18px 18px;display:grid;gap:14px;align-content:start}
 .lcd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:end;background:#08090a;border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
 .lcd .t{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -122,7 +121,6 @@ body.simple .plat{box-shadow:none}
 body.simple .plat:after{display:none}
 body.simple .mark{display:none}
 body.simple .chs{grid-template-columns:1fr 1fr;height:170px}
-@media(max-width:980px){body.simple .con{grid-template-columns:minmax(0,1fr)}}
 /* lower */
 .low{margin-top:16px}
 .low ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:20px}
@@ -142,7 +140,8 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
 .q img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:5px;background:#222;display:block}
 .q b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .q small{color:var(--mute);font-size:12px}
-.q .ac{display:flex;gap:4px}
+.q .ac{display:flex;gap:4px;align-items:center}
+.q .sa{width:5.2em;min-height:36px;background:#0c0d0f;border:1px solid var(--edge);border-radius:8px;padding:4px 6px;font-size:14px;text-align:center}
 .q .ac button{min-width:36px;min-height:36px;border-radius:8px;background:#22252a;font-size:13px;padding:0 8px}
 .q .ac button.go{background:var(--b);color:#1a0010;font-weight:700}
 .q .empty{display:block;color:var(--mute);font-size:14px;padding:8px 0;border:0}
@@ -155,6 +154,13 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
 #loader{position:absolute;left:-10000px;top:0;width:200px;height:200px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#eef1f4;color:#0c0d0f;padding:10px 16px;border-radius:12px;font-weight:600;max-width:min(560px,92vw);display:none;z-index:9}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}}
+/* responsive, kept last so it wins */
+@media(max-width:980px){.con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mixer{order:3;grid-column:1/-1;border:0!important;border-top:1px solid var(--edge)!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}.mixer .xf{grid-column:1/-1}.media{grid-template-columns:minmax(0,1fr)}.media .plat{width:min(100%,200px)}}
+@media(max-width:680px){.con{grid-template-columns:minmax(0,1fr)}.mixer{order:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mixer #mix,.mixer .fx,.mixer #auto{grid-column:1/-1}.media{grid-template-columns:110px minmax(0,1fr)}.media .plat{width:110px}.chs{height:150px}input.vert{height:120px}.bar .keys{display:none}.bar h1{white-space:nowrap}
+ .q li{grid-template-columns:20px 56px minmax(0,1fr)}.q li .ac{grid-column:2/-1;justify-content:flex-end}}
+@media(max-width:980px){body.simple .con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.simple .mixer{gap:12px}}
+@media(max-width:680px){body.simple .con{grid-template-columns:minmax(0,1fr)}body.simple .chs{height:150px}}
+@media(max-width:980px){.low ul{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="simple">
@@ -212,7 +218,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
       <form class="add" id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button>Add</button></form>
       <ul id="queue"></ul>
       <div class="opts">
-        <label>Start songs at <input type="number" id="st" min="0" max="120" step="5"> s</label>
+        <label>Start next song at <input type="number" id="st" min="0" max="300" step="5"> s</label>
         <label><input type="checkbox" id="cut"> Shorten songs to <input type="number" id="cutm" min="0.5" max="15" step="0.5"> min</label>
         <button type="button" id="clear">Clear queue</button>
       </div>
@@ -322,7 +328,7 @@ function onErr(i,code){
 /* ---------- decks ---------- */
 function load(i,item,play){
   const d=D[i];d.item={...item};d.queued=true;
-  try{play?d.p.loadVideoById({videoId:item.id,startSeconds:cfg.st}):d.p.cueVideoById({videoId:item.id,startSeconds:cfg.st})}catch(e){}
+  try{play?d.p.loadVideoById({videoId:item.id,startSeconds:startOf(item)}):d.p.cueVideoById({videoId:item.id,startSeconds:startOf(item)})}catch(e){}
   renderDeck(i);renderGo();
 }
 function preload(){
@@ -372,10 +378,10 @@ document.querySelectorAll('.deck').forEach(el=>{
     let cur=0;try{cur=d.p.getCurrentTime()||0}catch(x){}
     if(k==='pp'){if(playing(i))d.p.pauseVideo();else if(d.item)d.p.playVideo();else if(queue.length)load(i,queue[0],true);else toast('Load a song first: add links to the queue.')}
     if(!d.item)return;
-    if(k==='cue'){d.p.seekTo(cfg.st,true);d.p.pauseVideo()}
+    if(k==='cue'){d.p.seekTo(startOf(d.item),true);d.p.pauseVideo()}
     if(k==='back')d.p.seekTo(Math.max(0,cur-10),true);
     if(k==='fwd')d.p.seekTo(cur+15,true);
-    if(k==='rst')d.p.seekTo(cfg.st,true);
+    if(k==='rst')d.p.seekTo(startOf(d.item),true);
     if(k==='ej'){try{d.p.stopVideo()}catch(x){}const was=d.queued;d.item=null;d.queued=false;if(!was)save();renderDeck(i);renderGo()}
   });
   /* jog wheel: drag to nudge, scroll to seek */
@@ -413,7 +419,7 @@ knob($('kF'),$('oF'),()=>cfg.xf,v=>{cfg.xf=v},2,20,1,v=>v+' s');
 
 $('auto').setAttribute('aria-pressed',cfg.auto);
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;$('auto').setAttribute('aria-pressed',cfg.auto);saveCfg();toast(cfg.auto?'Auto mix on: songs mix before they end.':'Auto mix off.')};
-$('st').value=cfg.st;$('st').onchange=()=>{cfg.st=Math.max(0,+$('st').value||0);saveCfg();const o=1-live();if(D[o].item&&D[o].queued&&!playing(o)){D[o].item=null;preload()}};
+$('st').value=cfg.st;$('st').onchange=()=>{cfg.st=Math.max(0,+$('st').value||0);saveCfg();renderQ();const o=1-live();if(D[o].item&&D[o].queued&&!playing(o)){D[o].item=null;preload()}};
 $('cut').checked=cfg.cut;$('cut').onchange=()=>{cfg.cut=$('cut').checked;saveCfg()};
 $('cutm').value=cfg.cutm;$('cutm').onchange=()=>{const v=+$('cutm').value;if(v>=0.5){cfg.cutm=v;saveCfg()}};
 
@@ -465,6 +471,9 @@ setInterval(()=>{
 },250);
 
 /* ---------- rendering ---------- */
+const startOf=it=>it&&it.start!=null&&it.start!==''?+it.start:cfg.st;
+const parseT=v=>{v=String(v).trim();if(!v)return null;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];return isFinite(+v)?Math.max(0,+v):null};
+const fmtT=s=>s==null||s===''?'':mmss(s);
 const thumb=(id,q)=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+(q||'mqdefault')+'.jpg';
 function renderDeck(i){
   const d=D[i],el=d.el,s=st(i),L=live();
@@ -500,9 +509,15 @@ function renderGo(){
   $('nx').textContent=nxt?'Next: '+(nxt.title||'YouTube video'):'Queue is empty';
 }
 function renderQ(){
-  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li><span class="n">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><small>'+(i===0?'Next up':'')+'</small></div><div class="ac"><input class="sa" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start this song at"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
   renderGo();
 }
+$('queue').addEventListener('change',e=>{
+  const t=e.target;if(!t.matches('.sa'))return;const i=+t.dataset.s,q=queue[i];if(!q)return;
+  q.start=parseT(t.value);save();t.value=fmtT(q.start);
+  const o=1-live(),d=D[o];if(d.queued&&!playing(o)&&d.item?.id===q.id){d.item=null;preload()}
+  toast(q.start==null?'This song starts at the default time.':'This song will start at '+mmss(q.start)+'.');
+});
 $('queue').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
   if(a==='up'&&i>0)[queue[i-1],queue[i]]=[queue[i],queue[i-1]];
