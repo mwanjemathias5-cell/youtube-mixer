@@ -243,6 +243,10 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .srch .addb{height:38px;border-radius:6px;padding:0 16px;background:var(--a);color:#06101f;font-weight:700}
 .srch .small{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}
 .snote{padding:0 14px;font-size:12px;color:var(--mute)}.snote a{color:var(--a)}
+.styles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.styles button{height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-size:11px;font-weight:700;color:var(--mute)}
+.styles button[aria-pressed=true]{background:#ececef;color:#111;border-color:#ececef}
+.styles button.off{opacity:.45}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
@@ -330,6 +334,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   </div>
   <div class="mx">
     <button id="mix">MIX <small id="nx">Queue is empty</small></button>
+    <div class="styles" id="styles" role="group" aria-label="Mix style for the next mix"></div>
     <div class="xfw"><input type="range" id="xf" min="0" max="1000" aria-label="Crossfader"></div>
     <div class="xl"><b>A</b><span>CROSSFADER</span><b>B</b></div>
     <div class="gap" id="gap"></div>
@@ -350,7 +355,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="pads" id="pads"></div><input type="file" id="padfile" accept="audio/*" hidden>
   <div class="opt">
     <label>Tease for <input type="range" id="tz" min="4" max="20" step="1"><output id="oTz" class="mono"></output></label>
-    <label title="Cut-in: the playing song pauses during the tease and carries on where it stopped. Blend: both play together.">Tease style <select id="tzm"><option value="cut">Cut-in (pause song)</option><option value="blend">Blend over</option></select></label>
+    <label title="How a tease sounds">Tease style <select id="tzm"><option value="duck">Duck (song keeps running quietly)</option><option value="filter">Filter (Booster)</option><option value="echo">Echo (Booster)</option><option value="rewind">Rewind</option><option value="cut">Cut-in (pause song)</option><option value="blend">Blend over</option></select></label>
     <label id="tzlw" title="Blend only: how far the playing song drops during a tease. 50% = both equal, 100% = the playing song goes silent">Tease level <input type="range" id="tzl" min="40" max="100" step="5"><output id="oTzl" class="mono"></output></label>
     <label>Start songs at <input type="number" id="st" min="0" max="300" step="5"> s</label>
     <label><input type="checkbox" id="cut"> Shorten songs to <input type="number" id="cutm" min="0.5" max="15" step="0.5"> min</label>
@@ -619,8 +624,8 @@ async function mix(){
   try{
     const ok=await waitPlaying(to,45000);
     if(!ok){if(!T.item){mixing=false;if(queue.length)setTimeout(mix,400);return}toast('Deck '+(to?'B':'A')+"'s song has not started after 45 seconds. Check that deck's video, then press MIX again.",8000);return}
-    await slide(to,(playing(from)?cfg.xf:1.5)*1000);
-    logEv('mix',{from:D[from].item?nameOf(D[from].item):null,to:nameOf(D[to].item),bpmFrom:D[from].item?bpmOf(D[from].item.id):null,bpmTo:bpmOf(D[to].item.id)});
+    const usedStyle=await transition(from,to);
+    logEv('mix',{style:usedStyle,from:D[from].item?nameOf(D[from].item):null,to:nameOf(D[to].item),bpmFrom:D[from].item?bpmOf(D[from].item.id):null,bpmTo:bpmOf(D[to].item.id)});
     if(D[from].item)retire(from);
     cfg.x=x;saveCfg();
   }finally{mixing=false;renderAll();setTimeout(preload,400)}
@@ -659,22 +664,33 @@ async function tease(src){
       if(Math.abs(curT(o)-at)>0.15)try{d.p.seekTo(at,true)}catch(e){}
       rise=350;
     }else if(Math.abs(curT(o)-at)>1){try{d.p.seekTo(at,true)}catch(e){}}
-    if(cfg.tzMode==='cut'&&playing(L)){
-      /* Cut-in: the song on air dips out fast and pauses, the tease plays alone, then the song picks up where it stopped */
-      const side=o===1?1:0;
-      await slide(side,tb!=null?220:300);
-      try{D[L].p.pauseVideo()}catch(e){}
-      await sleep(Math.max(1,cfg.tz-0.6)*1000);
-      try{D[L].p.playVideo()}catch(e){}
-      await waitPlaying(L,4000);
-      await slide(x0,350);
-    }else{
-      await slide(xt,rise);
-      await sleep(Math.max(1,cfg.tz-rise/1000-1.5)*1000);
-      await slide(x0,1500);
+    const sideX=v=>Math.min(1,Math.max(0,x0+(o===1?1:-1)*v));
+    /* tease length: whole bars when the song on air has a beat grid, so it comes back on the one */
+    let hold=Math.max(1,cfg.tz-0.6);
+    if(g&&playing(L)){const bar=240/g.bpm,bars=Math.max(1,Math.round(cfg.tz/bar));hold=bars*bar-0.3}
+    let ts=cfg.tzStyle||'duck';
+    if(['filter','echo'].includes(ts)&&!boosterBoth(L,o))ts='duck';
+    if(!playing(L))ts='blend';
+    switch(ts){
+      case 'cut':{ /* the song on air dips out and pauses, then carries on where it stopped */
+        await slide(sideX(1),tb!=null?220:300);try{D[L].p.pauseVideo()}catch(e){}
+        await sleep(hold*1000);try{D[L].p.playVideo()}catch(e){}await waitPlaying(L,4000);await slide(x0,350);break}
+      case 'filter':{ /* the song on air thins out under the tease, then opens back up */
+        tell(L,{cmd:'fx',hp:1600,ramp:0.25});await slide(sideX(0.7),300);
+        await sleep(hold*1000);tell(L,{cmd:'fx',hp:10,ramp:0.35});await slide(x0,400);break}
+      case 'echo':{ /* the song on air echoes away into the tease */
+        const bt=g?60/g.bpm:0.5;tell(L,{cmd:'echo',on:true,time:Math.min(1,bt*0.75),fb:0.5});
+        await slide(sideX(0.97),200);await sleep(600);tell(L,{cmd:'echo',on:false});
+        await sleep(Math.max(0.4,hold-0.6)*1000);await slide(x0,350);break}
+      case 'rewind':{ /* pull-up sound, the tease, then straight back */
+        playLib('rw1');await slide(sideX(0.95),250);await sleep(hold*1000);await slide(x0,300);break}
+      case 'blend':{
+        await slide(xt,rise);await sleep(Math.max(1,cfg.tz-rise/1000-1.5)*1000);await slide(x0,1500);break}
+      default:{ /* duck: the song keeps running, very quiet, under the tease; no stop, no jump */
+        await slide(sideX(0.9),tb!=null?200:300);await sleep(hold*1000);await slide(x0,400);}
     }
   }finally{
-    if(cfg.tzMode==='cut'&&D[L].item&&!playing(L)&&st(L)===2){try{D[L].p.playVideo()}catch(e){}setX(x0)}
+    if(D[L].item&&!playing(L)&&st(L)===2&&(cfg.tzStyle||'duck')==='cut'){try{D[L].p.playVideo()}catch(e){}setX(x0)}
     try{d.p.pauseVideo();d.p.seekTo(at,true)}catch(e){}
     if(temp){
       if(prev){d.item=prev.item;d.queued=prev.queued;try{d.p.cueVideoById({videoId:prev.item.id,startSeconds:startOf(prev.item)})}catch(e){}}
@@ -771,7 +787,7 @@ $('xf').addEventListener('change',()=>{
 /* top settings */
 {const M=$('kM'),F=$('kF'),Z=$('tz'),ZL=$('tzl');M.value=cfg.master;F.value=cfg.xf;Z.value=cfg.tz;ZL.value=cfg.tzAmt;
 ZL.addEventListener('input',()=>{cfg.tzAmt=+ZL.value;$('oTzl').textContent=cfg.tzAmt+'%';saveCfg()});
-const TM=$('tzm');TM.value=cfg.tzMode;$('tzlw').hidden=cfg.tzMode==='cut';TM.addEventListener('change',()=>{cfg.tzMode=TM.value;$('tzlw').hidden=cfg.tzMode==='cut';saveCfg();toast(cfg.tzMode==='cut'?'Cut-in: the song pauses during a tease and carries on where it stopped.':'Blend: the tease plays over the song.')});$('oTzl').textContent=cfg.tzAmt+'%';
+const TM=$('tzm');if(!cfg.tzStyle)cfg.tzStyle='duck';TM.value=cfg.tzStyle;$('tzlw').hidden=cfg.tzStyle!=='blend';TM.addEventListener('change',()=>{cfg.tzStyle=TM.value;$('tzlw').hidden=cfg.tzStyle!=='blend';saveCfg();toast({duck:'Duck: the song keeps running very quietly under the tease, then comes back up.',filter:'Filter: the song thins out under the tease (needs the Booster).',echo:'Echo: the song echoes away into the tease (needs the Booster).',rewind:'Rewind: pull-up sound, then the tease.',cut:'Cut-in: the song pauses during the tease and carries on where it stopped.',blend:'Blend: the tease plays over the song.'}[cfg.tzStyle])});
 const dr=()=>{$('oM').textContent=cfg.master+'%';$('oF').textContent=cfg.xf+' s';$('oTz').textContent=cfg.tz+' s'};dr();
 M.addEventListener('input',()=>{cfg.master=+M.value;apply();dr();saveCfg()});
 F.addEventListener('input',()=>{cfg.xf=+F.value;dr();saveCfg()});
@@ -942,7 +958,7 @@ renderPads();
 idbAll().then(all=>{for(const[k,v]of Object.entries(all))if(/^\d+$/.test(k)&&v&&v.blob)custom[k]=v;renderPads()}).catch(()=>{}).finally(loadDefaults);
 
 /* ---------- Booster (Chrome extension) ---------- */
-let ext=false,extVer='';const LATEST='1.3.0';
+let ext=false,extVer='';const LATEST='1.4.0';
 const older=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let k=0;k<3;k++){if((x[k]||0)<y[k])return true;if((x[k]||0)>y[k])return false}return false};
 const tell=(i,m)=>{try{D[i].f?.contentWindow?.postMessage(Object.assign({ytmx:'cmd'},m),'https://www.youtube.com')}catch(e){}};
 window.addEventListener('message',e=>{
@@ -965,6 +981,7 @@ function setCue(i,on){
 function detect(i,auto){const d=D[i];if(!d.item){if(!auto)toast('Load a song on that deck first.');return}if(!playing(i)){if(!auto)toast('Play the song first. The Booster listens for about 14 seconds.');return}if(d.detecting)return;d.detecting=true;d.autoDet=!!auto;tell(i,{cmd:'bpm',id:d.item.id,seconds:14})}
 function renderBooster(){
   try{renderAI()}catch(e){}
+  try{renderStyles()}catch(e){}
   const upd=ext&&extVer&&older(extVer,LATEST);
   $('bstb').classList.toggle('ok',ext);$('bstb').textContent=ext?(upd?'Booster: update':'Booster on'):'Booster';
   $('bver').textContent=ext?('Installed: '+(extVer||'?')+(upd?' · version '+LATEST+' is out. Download it, extract it over the old booster folder, then press reload on the Booster in chrome://extensions.':' · up to date')):'';
@@ -1009,7 +1026,7 @@ const AI_SYS=`You are the co-DJ for DJ Desh at a work end-of-year party in Kampa
 Give Desh up to 3 short, practical tips for RIGHT NOW. He decides; you suggest.
 Use what you know about the songs (genre, energy, era, where the chorus or drop usually falls), the BPMs (mixes are smoothest within about 6% or at half/double time), his marks, his own notes, the mixes he has done before, and which of your past tips he used or skipped (learn his taste from these and lean towards what he uses).
 Reply with JSON only, no other text:
-{"tips":[{"type":"next|tease|drop|mix|note","song":"<library id, for next/tease/mix>","at":<seconds into that song, for tease, optional>,"pad":<1-9, for drop>,"when":"now|in 20s|at the drop|…","why":"<one short sentence, under 16 words>"}]}
+{"tips":[{"type":"next|tease|drop|mix|note","style":"blend|bass|cut|rewind|echo|filter (for mix, optional)","song":"<library id, for next/tease/mix>","at":<seconds into that song, for tease, optional>,"pad":<1-9, for drop>,"when":"now|in 20s|at the drop|…","why":"<one short sentence, under 16 words>"}]}
 Rules: only use song ids that appear in library; never suggest the song already on air; keep energy building through the night; mention BPM when it matters.`;
 function aiTell(m){window.postMessage(Object.assign({ytmxAI:'req'},m),location.origin)}
 const aiWait={};
@@ -1042,6 +1059,7 @@ function doTip(t){
   if(t.type==='next'){if(qi<0)return toast('That song is not in the library any more.');if(D[free].item&&D[free].item.id===t.song)return toast('Ready on deck '+(free?'B':'A')+'. Press MIX, or play it when you like.');loadTo(free,qi)}
   if(t.type==='tease'){if(qi>=0)tease({q:qi,at:t.at});else if(D[free].item?.id===t.song)tease({deck:free,at:t.at});else return toast('That song is not in the library any more.')}
   if(t.type==='drop'){const p=+t.pad;if(p>=1&&p<=9)playPad(p-1)}
+  if(t.type==='mix'&&t.style&&STYLES.some(x=>x[0]===t.style)){cfg.mixStyle=t.style;saveCfg();renderStyles()}
   if(t.type==='mix'){if(qi>0){const[x0]=queue.splice(qi,1);queue.unshift(x0);save();renderQ();restage();setTimeout(mix,300)}else mix()}
 }
 function renderAI(){
@@ -1134,6 +1152,64 @@ async function doSearch(e){
 $('sform').addEventListener('submit',doSearch);
 $('sbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=srchRes[+b.closest('tr').dataset.s];if(it){addSong(it,b.dataset.w);if(b.dataset.w==='add'){b.textContent='Added';b.disabled=true}}});
 renderSearchNote();
+
+/* ---------- transition styles: pick one for the next mix (or Auto), MIX and auto mix use it ---------- */
+const STYLES=[['auto','Auto','picks for you'],['blend','Blend','smooth crossfade'],['bass','Bass swap','Booster'],['cut','Cut','on the beat'],['rewind','Rewind','pull up + drop'],['echo','Echo out','Booster'],['filter','Filter','Booster']];
+let lastStyle='';
+function boosterBoth(a,b){return ext&&D[a].ext&&D[b].ext}
+function pickStyle(from,to){
+  const a=D[from].item&&bpmOf(D[from].item.id),b=D[to].item&&bpmOf(D[to].item.id),hb=boosterBoth(from,to);let pool;
+  if(a&&b){const r=Math.max(a,b)/Math.min(a,b),gap=Math.min(Math.abs(r-1),Math.abs(r-2));pool=gap<=0.06?['blend','blend',hb&&'bass',hb&&'filter']:['cut','rewind',hb&&'echo']}
+  else pool=['blend','cut','rewind',hb&&'echo',hb&&'filter'];
+  pool=pool.filter(Boolean);const p2=pool.filter(s=>s!==lastStyle);pool=p2.length?p2:pool;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+async function transition(from,to){
+  if(!playing(from)){await slide(to,1500);return 'start'}
+  let style=cfg.mixStyle||'auto';const chosen=style;
+  if(style==='auto')style=pickStyle(from,to);
+  if(['bass','echo','filter'].includes(style)&&!boosterBoth(from,to))style='blend';
+  lastStyle=style;
+  const label=(STYLES.find(s=>s[0]===style)||[,style])[1];
+  if(chosen==='auto'||style!==chosen)toast('Mixing with: '+label+(style!==chosen&&chosen!=='auto'?' (that style needs the Booster)':''),3000);
+  const F=D[from],T=D[to],g=F.item?gridOf(F.item.id):null,beat=g?60/g.bpm:0.5;
+  const untilBeat=(n)=>{if(!g)return 0;const now=curT(from),u=n*beat,k=Math.ceil((now+0.08-g.anchor)/u);return Math.max(0,g.anchor+k*u-now)};
+  const startPt=()=>firstMark(T.item.id)??startOf(T.item);
+  const lineUp=w=>{try{T.p.seekTo(Math.max(0,startPt()-w),true)}catch(e){}};
+  switch(style){
+    case 'bass':{
+      tell(to,{cmd:'eq',...T.eq,low:-26});
+      await slide(0.5+(to?0.0:-0.0),cfg.xf*500);
+      await sleep(untilBeat(1)*1000);
+      tell(from,{cmd:'eq',...F.eq,low:-26});tell(to,{cmd:'eq',...T.eq});
+      await slide(to,cfg.xf*500);
+      setTimeout(()=>tell(from,{cmd:'eq',...F.eq}),1500);break}
+    case 'cut':{
+      let w=untilBeat(4);if(w<0.6)w+=4*beat;if(!g)w=0.6;lineUp(w);
+      await sleep(w*1000);await slide(to,60);break}
+    case 'rewind':{
+      try{T.p.pauseVideo();T.p.seekTo(startPt(),true)}catch(e){}
+      playLib('rw1');await slide(to,250);try{F.p.pauseVideo()}catch(e){}
+      await sleep(1250);try{T.p.playVideo()}catch(e){}
+      await waitPlaying(to,4000);playLib('horn1');break}
+    case 'echo':{
+      tell(from,{cmd:'echo',on:true,time:Math.min(1,beat*0.75),fb:0.55});
+      let w=untilBeat(1);if(w<0.35)w+=beat;if(!g)w=0.5;lineUp(w);
+      await sleep(w*1000);await slide(to,120);
+      setTimeout(()=>tell(from,{cmd:'echo',on:false}),5000);break}
+    case 'filter':{
+      tell(from,{cmd:'fx',hp:1500,ramp:cfg.xf});await slide(to,cfg.xf*1000);
+      setTimeout(()=>tell(from,{cmd:'fx',hp:10,ramp:0.05}),800);break}
+    default: await slide(to,cfg.xf*1000);
+  }
+  return style;
+}
+function renderStyles(){
+  const box=$('styles');if(!box)return;
+  box.innerHTML=STYLES.map(([k,n,h])=>{const need=h==='Booster',off=need&&!ext;return '<button data-st="'+k+'" aria-pressed="'+((cfg.mixStyle||'auto')===k)+'"'+(off?' class="off" title="Needs the Booster in Chrome"':' title="'+esc(h)+'"')+'>'+esc(n)+'</button>'}).join('');
+}
+$('styles').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;cfg.mixStyle=b.dataset.st;saveCfg();renderStyles();const s=STYLES.find(x=>x[0]===cfg.mixStyle);toast('Next mix: '+s[1]+(s[2]==='Booster'&&!ext?' (needs the Booster; it will blend instead)':'')+'. MIX and auto mix will use it.',3500)});
+renderStyles();
 
 /* ---------- loops ---------- */
 setInterval(()=>{apply();renderMeters();D.forEach((d,i)=>renderClock(i))},60);

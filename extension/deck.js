@@ -7,7 +7,7 @@
   if (!ALLOWED.test(top) || window.top === window) return;
 
   const send = m => { try { parent.postMessage(Object.assign({ ytmx: true }, m), top); } catch (e) {} };
-  let ctx = null, video = null, src = null, lo, mi, hi, vol, an, manualVol = false, sinkLabel = '', eq = { low: 0, mid: 0, high: 0 };
+  let ctx = null, video = null, src = null, lo, mi, hi, hp, vol, an, esend, dly, fbk, wet, manualVol = false, sinkLabel = '', eq = { low: 0, mid: 0, high: 0 };
 
   const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 
@@ -28,9 +28,15 @@
     lo = ctx.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 200;
     mi = ctx.createBiquadFilter(); mi.type = 'peaking'; mi.frequency.value = 1000; mi.Q.value = 0.8;
     hi = ctx.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 4000;
+    hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = 0.9;
     vol = ctx.createGain();
     an = ctx.createAnalyser(); an.fftSize = 2048;
-    src.connect(lo); lo.connect(mi); mi.connect(hi); hi.connect(vol); vol.connect(ctx.destination);
+    src.connect(lo); lo.connect(mi); mi.connect(hi); hi.connect(hp); hp.connect(vol); vol.connect(ctx.destination);
+    /* echo: fed after the deck volume, so when the crossfader cuts the deck the echoes keep ringing out */
+    esend = ctx.createGain(); esend.gain.value = 0; dly = ctx.createDelay(2); dly.delayTime.value = 0.375;
+    fbk = ctx.createGain(); fbk.gain.value = 0.5; wet = ctx.createGain(); wet.gain.value = 0.8;
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 3500;
+    vol.connect(esend); esend.connect(dly); dly.connect(tone); tone.connect(fbk); fbk.connect(dly); tone.connect(wet); wet.connect(ctx.destination);
     src.connect(an);
     applyEq();
     v.addEventListener('volumechange', syncVol);
@@ -128,7 +134,9 @@
     if (m.cmd === 'eq') { eq = { low: +m.low || 0, mid: +m.mid || 0, high: +m.high || 0 }; const e = await ensure(); applyEq(); send({ type: 'eq', err: e }); }
     if (m.cmd === 'route') { await ensure(); const r = await route(m.label); send({ type: 'route', label: m.label, err: r }); }
     if (m.cmd === 'bpm') { send({ type: 'bpm-start', id: m.id }); const r = await measure(m.seconds || 14); send(Object.assign({ type: 'bpm', id: m.id }, r)); }
-    if (m.cmd === 'ping') send({ type: 'hello', version: '1.3.0', on: !!src });
+    if (m.cmd === 'fx') { const e = await ensure(); if (!e && hp) { const t = ctx.currentTime, f = Math.max(10, Math.min(8000, +m.hp || 10)), r = Math.max(0.01, +m.ramp || 0.05); hp.frequency.cancelScheduledValues(t); hp.frequency.setValueAtTime(hp.frequency.value, t); hp.frequency.exponentialRampToValueAtTime(f, t + r); } send({ type: 'fx', err: e }); }
+    if (m.cmd === 'echo') { const e = await ensure(); if (!e && esend) { const t = ctx.currentTime; if (m.time) dly.delayTime.setValueAtTime(Math.max(0.05, Math.min(1.5, +m.time)), t); fbk.gain.setValueAtTime(Math.max(0, Math.min(0.85, +m.fb || 0.5)), t); esend.gain.setTargetAtTime(m.on ? 1 : 0, t, 0.02); } send({ type: 'echo', err: e }); }
+    if (m.cmd === 'ping') send({ type: 'hello', version: '1.4.0', on: !!src });
   });
-  send({ type: 'hello', version: '1.3.0', on: false });
+  send({ type: 'hello', version: '1.4.0', on: false });
 })();
