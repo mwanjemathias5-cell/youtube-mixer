@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DJ Dash · YouTube mixer</title>
+<title>DJ Desh · YouTube mixer</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -249,7 +249,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 <body>
 <div id="warn">YouTube will not play on a page opened from a file. Open the mixer from its web link instead.</div>
 <div class="top">
-  <div class="logo">DJ DASH <span>· YOUTUBE MIXER</span></div>
+  <div class="logo">DJ DESH <span>· YOUTUBE MIXER</span></div>
   <button class="tbtn" id="auto" aria-pressed="true">Auto mix</button>
   <label class="tset">Fade <input type="range" id="kF" min="2" max="20" step="1"><output id="oF" class="mono"></output></label>
   <button class="tbtn" id="bstb">Booster</button>
@@ -513,10 +513,25 @@ function onState(i,s){
 function onErr(i,code){
   const d=D[i],it=d.item;
   if(code===153&&location.protocol==='file:')return;
-  const why=code===101||code===150||code===153?'its owner does not allow it to play outside YouTube':code===100?'it was removed or is private':'YouTube could not play it';
-  if(it){toast('Skipped "'+(it.title||it.id)+'": '+why+'.');if(d.queued){const k=queue.findIndex(q=>q.id===it.id);if(k>=0)queue.splice(k,1);save();renderQ()}}
-  d.item=null;d.queued=false;d.waiters.splice(0).forEach(f=>f(false));renderDeck(i);
-  if(i!==live())setTimeout(preload,300);
+  if(!it)return;
+  const blocked=code===100||code===101||code===150;
+  d.retried=d.retried||{};
+  /* YouTube sometimes throws a passing error while it switches videos. Try once more before saying anything. */
+  if(!blocked&&!d.retried[it.id]){
+    d.retried[it.id]=1;
+    setTimeout(()=>{if(D[i].item?.id!==it.id||playing(i))return;const want=d.waiters.length>0;try{(want?d.p.loadVideoById:d.p.cueVideoById).call(d.p,{videoId:it.id,startSeconds:startOf(it)})}catch(e){}},900);
+    return;
+  }
+  /* Give it a moment: if the song is playing after all, say nothing. */
+  setTimeout(()=>{
+    if(D[i].item?.id!==it.id)return;
+    if(playing(i)||st(i)===3)return;
+    const why=blocked?(code===100?'it was removed or is private':'its owner does not let it play outside YouTube. Try another upload of the same song; an "Audio" or "Lyrics" version usually works'):'YouTube could not play it after a second try';
+    toast('Deck '+(i?'B':'A')+' skipped "'+(parseTitle(it.title).song||'that song')+'": '+why+'.',8000);
+    if(d.queued){const k=queue.findIndex(q=>q.id===it.id);if(k>=0)queue.splice(k,1);save();renderQ()}
+    d.item=null;d.queued=false;d.waiters.splice(0).forEach(f=>f(false));renderDeck(i);
+    if(i!==live())setTimeout(preload,300);
+  },1500);
 }
 
 /* ---------- decks ---------- */
@@ -538,8 +553,10 @@ function preload(){
 function restage(){D.forEach(d=>{if(d.queued&&!d.tz&&!playing(d.i)&&st(d.i)!==3){d.item=null;d.queued=false;try{d.p.stopVideo()}catch(e){}}});preload()}
 function waitPlaying(i,ms){return new Promise(res=>{
   if(playing(i))return res(true);
-  const t=setTimeout(()=>res(playing(i)),ms);
-  D[i].waiters.push(ok=>{clearTimeout(t);res(ok)})})}
+  ms=Math.max(ms||0,20000);let done=false;
+  const hint=setTimeout(()=>{if(!done)toast('Deck '+(i?'B':'A')+': waiting for YouTube to start the song. If an ad is playing there, the crowd cannot hear it; it carries on as soon as the song starts.',7000)},6000);
+  const t=setTimeout(()=>{done=true;clearTimeout(hint);res(playing(i))},ms);
+  D[i].waiters.push(ok=>{if(done)return;done=true;clearTimeout(t);clearTimeout(hint);res(ok)})})}
 function retire(i){
   const d=D[i];
   if(d.item&&!d.queued)hist.unshift({id:d.item.id,title:d.item.title});
@@ -562,9 +579,8 @@ async function mix(){
   if(D[to].cue)setCue(to,false);
   mixing=true;renderAll();
   try{
-    const ok=await waitPlaying(to,9000);
-    if(!ok){T.item=null;T.queued=false;try{T.p.stopVideo()}catch(e){}renderDeck(to);
-      if(queue.length){toast('That song would not start. Trying the next one.');mixing=false;setTimeout(mix,400)}return}
+    const ok=await waitPlaying(to,45000);
+    if(!ok){if(!T.item){mixing=false;if(queue.length)setTimeout(mix,400);return}toast('Deck '+(to?'B':'A')+"'s song has not started after 45 seconds. Check that deck's video, then press MIX again.",8000);return}
     await slide(to,(playing(from)?cfg.xf:1.5)*1000);
     if(D[from].item)retire(from);
     cfg.x=x;saveCfg();
@@ -594,7 +610,7 @@ async function tease(src){
   try{
     if(temp){d.item={...item};d.queued=false;d.ticksFor=null;try{d.p.loadVideoById({videoId:item.id,startSeconds:pos})}catch(e){}}
     else{try{d.p.seekTo(pos,true);d.p.playVideo()}catch(e){}}
-    if(!await waitPlaying(o,9000)){toast('That song would not start.');return}
+    if(!await waitPlaying(o,20000)){if(d.item)toast('Deck '+(o?'B':'A')+"'s song did not start in time, so the tease was skipped.");return}
     let rise=1500;
     if(tb!=null){
       const exp=at-(tb-curT(L));if(exp>0&&Math.abs(curT(o)-exp)>0.06)try{d.p.seekTo(exp+0.05,true)}catch(e){}
@@ -753,7 +769,7 @@ const LIBI=Object.fromEntries(LIB.map(l=>[l[0],l]));
 const PAD_DEF=['horn1','sir1','rw1','dr1','up1','cr1','wh1','cr4'];
 const PAD_COL=['#ffb23f','#ff6a4d','#c06bff','#38d39f','#3d9bff','#ffd23f','#f0f0f3','#ff5a9e'];
 if(!Array.isArray(cfg.pads)||cfg.pads.length!==8||cfg.pads.some(v=>!LIBI[v]))cfg.pads=PAD_DEF.slice();
-const PADS=cfg.pads.map((id,i)=>[id,LIBI[id][1],PAD_COL[i],FS+LIBI[id][3]]).concat([['tag','DJ Dash','#ffffff',null]]);
+const PADS=cfg.pads.map((id,i)=>[id,LIBI[id][1],PAD_COL[i],FS+LIBI[id][3]]).concat([['tag','DJ Desh','#ffffff',null]]);
 const defs={},playingPad={},libBlobs={};
 const TAG=PADS.length-1;
 const custom={},bufs={};
@@ -761,7 +777,7 @@ const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('ytm',1);r.onup
 async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('pads','readwrite');v==null?t.objectStore('pads').delete(k):t.objectStore('pads').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbAll(){const db=await idb();return new Promise(res=>{const out={},t=db.transaction('pads','readonly'),c=t.objectStore('pads').openCursor();c.onsuccess=()=>{const r=c.result;if(r){out[r.key]=r.value;r.continue()}else res(out)};c.onerror=()=>res(out)})}
 function renderPads(){
-  $('pads').innerHTML=PADS.map(([k,n,c],i)=>{const cu=custom[i];return '<div class="pad" data-p="'+i+'" style="--pc:'+c+'"><button class="pl" data-play="'+i+'" title="Key '+(i+1)+'">'+esc(cu?cu.name:n)+'<small>'+(i===TAG?(cu?'your tag · echo · 9':'press ● to record · 9'):(cu?'your sound':defs[i]?'ready':'loading…')+' · '+(i+1))+'</small></button>'+(i===TAG?'<button class="ld rec" data-rec="1" title="Record the DJ tag with the laptop microphone (up to 4 seconds)" aria-label="Record the DJ tag">●</button>':'')+'<button class="ld" data-load="'+i+'" title="Choose the sound for this pad" aria-label="Choose a sound for pad '+(i+1)+'">⤒</button></div>'}).join('');
+  $('pads').innerHTML=PADS.map(([k,n,c],i)=>{const cu=custom[i];return '<div class="pad" data-p="'+i+'" style="--pc:'+c+'"><button class="pl" data-play="'+i+'" title="Key '+(i+1)+'">'+esc(i===TAG?(cu?'DJ Desh tag':TAGS[cfg.tag][0]):(cu?cu.name:n))+'<small>'+(i===TAG?(cu?'your tag · echo · 9':'press ● to record · 9'):(cu?'your sound':defs[i]?'ready':'loading…')+' · '+(i+1))+'</small></button>'+(i===TAG?'<button class="ld rec" data-rec="1" title="Record the DJ tag with the laptop microphone (up to 4 seconds)" aria-label="Record the DJ tag">●</button>':'')+'<button class="ld" data-load="'+i+'" title="Choose the sound for this pad" aria-label="Choose a sound for pad '+(i+1)+'">⤒</button></div>'}).join('');
 }
 async function playPad(i){
   const el=document.querySelector('[data-play="'+i+'"]');if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),180)}
@@ -769,7 +785,7 @@ async function playPad(i){
   const cur=playingPad[i];
   if(cur&&ac.currentTime-cur.t<0.12)return;
   if(cur&&cur.long){try{cur.src.stop()}catch(e){}delete playingPad[i];return}
-  if(i===TAG&&!custom[i]){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('D J Dash!');u.rate=0.9;u.pitch=0.6;u.volume=cfg.master/100;speechSynthesis.speak(u)}catch(e){}return}
+  if(i===TAG&&!custom[i]){robotTag();return}
   const blob=custom[i]?custom[i].blob:defs[i];
   if(!blob){toast('That sound is still loading. Check the internet connection.');loadDefaults();return}
   try{
@@ -796,13 +812,21 @@ async function loadDefaults(){
 document.addEventListener('pointerdown',()=>{if(!ctx())return;PADS.forEach(async(p,i)=>{const b=custom[i]?custom[i].blob:defs[i];if(b&&!bufs[i])try{bufs[i]=await ac.decodeAudioData(await b.arrayBuffer())}catch(e){}})},{once:true});
 let padTarget=null,prevSrc=null;
 function openChooser(i){
-  $('chn').textContent=(i+1);const cats=[...new Set(LIB.map(l=>l[2]))];
+  $('chn').textContent=(i+1);
+  if(i===TAG){
+    $('chlist').innerHTML='<h4>DJ Desh tags</h4>'+TAGS.map((t,k)=>'<div class="it'+(cfg.tag===k?' cur':'')+'"><button data-tpv="'+k+'" aria-label="Listen">▶</button><span>'+esc(t[0])+'<small>'+(t[1]?'then '+esc(LIBI[t[1]][1].toLowerCase()):'')+'</small></span><button data-tuse="'+k+'">'+(cfg.tag===k?'Chosen':'Use')+'</button></div>').join('')+'<p class="small">▶ plays it in the computer voice. For the real thing, choose a tag, close this, press the red ● on the pad and shout it into the laptop mic; it plays back with an echo. Recording again replaces it.</p>'+(custom[TAG]?'<div class="row"><button class="tbtn" data-tclear="1">Remove my recording</button></div>':'');
+    $('chooser').hidden=false;return;
+  }const cats=[...new Set(LIB.map(l=>l[2]))];
   $('chlist').innerHTML=cats.map(c=>'<h4>'+esc(c)+'</h4>'+LIB.filter(l=>l[2]===c).map(l=>'<div class="it'+(cfg.pads[i]===l[0]&&!custom[i]?' cur':'')+'"><button data-pv="'+l[0]+'" aria-label="Listen">▶</button><span>'+esc(l[1])+'<small>by '+esc(l[4])+'</small></span><button data-use="'+l[0]+'">'+(cfg.pads[i]===l[0]&&!custom[i]?'On this pad':'Use')+'</button></div>').join('')).join('');
   $('chooser').hidden=false;
 }
 $('chlist').addEventListener('click',async e=>{
   const pv=e.target.closest('[data-pv]'),us=e.target.closest('[data-use]');
   if(pv){if(!ctx())return;try{if(prevSrc)prevSrc.stop()}catch(x){}pv.textContent='…';try{const b=await ac.decodeAudioData(await (await libBlob(pv.dataset.pv)).arrayBuffer());const src=ac.createBufferSource();src.buffer=b;src.connect(out(1));src.start();prevSrc=src;setTimeout(()=>{try{src.stop()}catch(x){}},6000)}catch(x){toast('Could not load that sound.')}pv.textContent='▶'}
+  const tpv=e.target.closest('[data-tpv]'),tus=e.target.closest('[data-tuse]'),tcl=e.target.closest('[data-tclear]');
+  if(tpv){robotTag(+tpv.dataset.tpv);return}
+  if(tus){cfg.tag=+tus.dataset.tuse;saveCfg();renderPads();openChooser(TAG);toast('Tag: '+TAGS[cfg.tag][0]);return}
+  if(tcl){delete custom[TAG];delete bufs[TAG];idbPut(TAG,null).catch(()=>{});renderPads();openChooser(TAG);toast('Recording removed. The pad uses the computer voice again.');return}
   if(us){setPadSample(padTarget,us.dataset.use);$('chooser').hidden=true;try{prevSrc&&prevSrc.stop()}catch(x){}toast('Pad '+(padTarget+1)+': '+LIBI[us.dataset.use][1]+'.')}
 });
 $('chown').onclick=()=>{$('chooser').hidden=true;$('padfile').value='';$('padfile').click()};
@@ -815,19 +839,28 @@ async function setPad(i,file){
   try{await idbPut(i,{name,blob:file})}catch(e){toast('Loaded for now, but this browser would not save it for next time.');return}
   toast('"'+name+'" is on pad '+(i+1)+'. It stays there next time.');
 }
+const TAGS=[['DJ Desh… in the mix!','horn1'],['Desh on the decks!',null],['Selecta Desh, pull up!','rw1']];
+if(!(cfg.tag>=0&&cfg.tag<TAGS.length))cfg.tag=0;
+function robotTag(k){
+  k=k??cfg.tag;const [txt,after]=TAGS[k];
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace('DJ','D J').replace('…',','));
+    const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^en/i.test(v.lang)&&/male|david|guy|george|daniel|ryan/i.test(v.name))||vs.find(v=>/en-GB|en-US/.test(v.lang));if(v)u.voice=v;
+    u.rate=0.85;u.pitch=0.5;u.volume=cfg.master/100;if(after)u.onend=()=>playLib(after);speechSynthesis.speak(u)}catch(e){}
+}
+async function playLib(id){if(!ctx())return;try{const b=await ac.decodeAudioData(await (await libBlob(id)).arrayBuffer());const s=ac.createBufferSource();s.buffer=b;s.connect(out(1));s.start()}catch(e){}}
 let recording=null;
 async function recordTag(btn){
   if(recording){recording.stop();return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch(e){toast('Chrome did not allow the microphone. Click the icon left of the address bar and allow it.',7000);return}
   const mr=new MediaRecorder(stream),parts=[];recording=mr;btn.classList.add('on');btn.textContent='■';
-  toast('Recording… shout "DJ Dash!" now. It stops by itself after 4 seconds.',4500);
+  toast('Recording… shout "'+TAGS[cfg.tag][0]+'" now. It stops by itself after 4 seconds.',4500);
   mr.ondataavailable=e=>parts.push(e.data);
   mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());recording=null;
     const blob=new Blob(parts,{type:mr.mimeType||'audio/webm'});
     const trimmed=await trimSilence(blob).catch(()=>blob);
-    custom[TAG]={name:'DJ Dash',blob:trimmed};delete bufs[TAG];renderPads();
-    try{await idbPut(TAG,{name:'DJ Dash',blob:trimmed})}catch(e){}
-    toast('Tag saved. Press the DJ Dash pad (or key 9) to hear it with the echo.')};
+    custom[TAG]={name:TAGS[cfg.tag][0],blob:trimmed};delete bufs[TAG];renderPads();
+    try{await idbPut(TAG,{name:TAGS[cfg.tag][0],blob:trimmed})}catch(e){}
+    toast('Tag saved. Press the DJ Desh pad (or key 9) to hear it with the echo.')};
   mr.start();setTimeout(()=>{if(mr.state==='recording')mr.stop()},4000);
 }
 /* cut the quiet bit before and after the shout, so the tag fires instantly */
@@ -844,7 +877,7 @@ async function trimSilence(blob){
 $('pads').addEventListener('click',e=>{
   const r=e.target.closest('[data-rec]');if(r){recordTag(r);return}
   const p=e.target.closest('[data-play]');if(p){playPad(+p.dataset.play);return}
-  const l=e.target.closest('[data-load]');if(l){padTarget=+l.dataset.load;if(padTarget===TAG){$('padfile').value='';$('padfile').click()}else openChooser(padTarget)}
+  const l=e.target.closest('[data-load]');if(l){padTarget=+l.dataset.load;openChooser(padTarget)}
 });
 $('pads').addEventListener('contextmenu',e=>{const p=e.target.closest('[data-p]');if(!p||!custom[+p.dataset.p])return;e.preventDefault();const i=+p.dataset.p;delete custom[i];delete bufs[i];idbPut(i,null).catch(()=>{});renderPads();toast('Pad '+(i+1)+' is back to its standard sound.')});
 $('padfile').addEventListener('change',()=>{const f=$('padfile').files[0];if(f&&padTarget!=null)setPad(padTarget,f)});
