@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube mixer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1e1c;--panel:#17302c;--line:#264842;--ink:#eef6ef;--mute:#9fbcb5;--acc:#ff7a5c;--acc2:#e6f5c8;--deep:#0b1715}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,Segoe UI,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--line);font-weight:600}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+textarea,input[type=number]{background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(16px,calc(50% - 620px));border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:24px;font-weight:800}
+#warn{display:none;background:var(--acc);color:#2a0e06;padding:12px 16px;font-weight:600;text-align:center}
+main{max-width:1272px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+.decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.decks{grid-template-columns:minmax(0,1fr)}}
+.deck{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:10px;border:2px solid transparent}
+.deck.live{border-color:var(--acc)}
+.deck .lab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.deck .lab b{font-size:15px;color:var(--ink)}
+.deck .lab em{font-style:normal;padding:2px 10px;border-radius:20px;background:var(--deep)}
+.deck.live .lab em{background:var(--acc);color:#2a0e06}
+.scr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#000;border-radius:12px;overflow:hidden}
+.scr iframe,.scr>div{position:absolute;inset:0;width:100%;height:100%}
+.ttl{font-size:20px;font-weight:800;line-height:1.15;min-height:46px;overflow-wrap:anywhere}
+.bar{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc2)}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.lvl .bar i{background:var(--acc)}
+.lvl span{text-align:end;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mix{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.mix{grid-template-columns:minmax(0,1fr)}}
+#go{width:100%;min-height:110px;border-radius:20px;background:var(--acc);color:#2a0e06;font-size:clamp(26px,4vw,36px);font-weight:800}
+#go small{display:block;font-size:15px;font-weight:600;opacity:.8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+#go.busy{background:#b9573f;color:#fff}
+.side{display:grid;gap:10px;align-content:start}
+.card{background:var(--panel);border-radius:18px;padding:20px}
+h2{margin:0 0 12px;font-size:17px;font-weight:600;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.set output{text-align:end;font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:10px;align-items:center;grid-column:1/-1}
+.chk input[type=number]{width:5.5em;min-height:40px;padding:6px 8px}
+ul{list-style:none;margin:0;padding:0}
+.q li{display:grid;grid-template-columns:24px 80px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.q li:first-child{border-top:0}
+.q .num{color:var(--mute);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.q img{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--deep);display:block}
+.q b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q span{display:block;color:var(--mute);font-size:13px}
+.q .acts{display:flex;gap:4px}
+.q .acts button{min-height:40px;min-width:40px;padding:0 10px;font-size:14px}
+.q .acts button.hot{background:var(--acc);color:#2a0e06}
+.q li.bad b{text-decoration:line-through;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.keys{color:var(--mute);font-size:13px}
+details summary{cursor:pointer;color:var(--mute)}
+#loader{position:absolute;left:-10000px;top:0;width:200px;height:200px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc2);color:#14261f;padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(560px,92vw);display:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="warn">YouTube will not play on a page opened from a file. Open the mixer from its web link instead.</div>
+<header>
+  <h1>YouTube mixer</h1>
+  <div class="row"><button id="pause">Pause</button></div>
+</header>
+
+<main>
+  <div class="decks">
+    <section class="deck" id="dA"><div class="lab"><b>Deck A</b><em>Idle</em></div><div class="scr"><div id="pA"></div></div><div class="ttl">Empty</div><div class="bar"><i></i></div><div class="times"><span>0:00</span><span>0:00</span></div><div class="lvl">Level<div class="bar"><i></i></div><span>0</span></div></section>
+    <section class="deck" id="dB"><div class="lab"><b>Deck B</b><em>Idle</em></div><div class="scr"><div id="pB"></div></div><div class="ttl">Empty</div><div class="bar"><i></i></div><div class="times"><span>0:00</span><span>0:00</span></div><div class="lvl">Level<div class="bar"><i></i></div><span>0</span></div></section>
+  </div>
+
+  <div class="mix">
+    <button id="go">Mix to next<small id="gosub">Add songs to the queue below</small></button>
+    <div class="card side">
+      <label>Master volume <input type="range" id="master" min="0" max="100" value="100"></label>
+      <div class="keys">N or right arrow mixes to the next song. Space pauses or resumes.</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Queue</h2>
+      <form id="addf" style="display:grid;gap:8px;margin-bottom:12px">
+        <textarea id="links" rows="3" placeholder="Paste YouTube or YouTube Music links here, one per line. A playlist link adds the whole playlist."></textarea>
+        <div class="row"><button style="background:var(--acc);color:#2a0e06">Add to queue</button><button type="button" id="clear">Clear queue</button></div>
+      </form>
+      <ul class="q" id="queue"></ul>
+      <details style="margin-top:14px"><summary>Played so far</summary><ul class="q" id="hist" style="margin-top:8px"></ul></details>
+    </div>
+    <div class="card">
+      <h2>Mix settings</h2>
+      <div class="set">
+        <label for="xf">Crossfade length</label><input type="range" id="xf" min="2" max="20" step="1"><output id="xfo"></output>
+        <label for="st">Start songs at</label><input type="range" id="st" min="0" max="60" step="5"><output id="sto"></output>
+        <label class="chk"><input type="checkbox" id="auto"> Mix automatically before each song ends</label>
+        <label class="chk"><input type="checkbox" id="cut"> Shorten songs: mix to next after <input type="number" id="cutm" min="0.5" max="15" step="0.5"> min</label>
+      </div>
+      <p class="empty" style="margin-bottom:0">Both songs play together during the crossfade: the old one fades down while the new one comes up. The next song loads on the idle deck in advance so it starts without a gap.</p>
+    </div>
+  </div>
+  <div id="loader"><div id="pL"></div></div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ls={get(k,d){try{const v=localStorage.getItem('ytm.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ytm.'+k,JSON.stringify(v))}catch(e){}}};
+let toastT;function toast(m,ms=4500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms)}
+if(location.protocol==='file:')$('warn').style.display='block';
+
+const cfg=Object.assign({xf:8,st:0,auto:true,cut:false,cutm:3,master:100},ls.get('cfg',{}));
+let queue=ls.get('queue',[]),hist=ls.get('hist',[]);
+const D=[{el:$('dA'),p:null,item:null,ready:false,v:0,waiters:[]},{el:$('dB'),p:null,item:null,ready:false,v:0,waiters:[]}];
+let live=0,mixing=false,paused=false,loader=null,loaderJob=null,started=false;
+const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,50))};
+
+/* ---------- link parsing ---------- */
+function parse(text){
+  const vids=[],lists=[];
+  for(const tok of text.split(/[\s,]+/).filter(Boolean)){
+    if(/^[\w-]{11}$/.test(tok)){vids.push(tok);continue}
+    let u;try{u=new URL(tok.startsWith('http')?tok:'https://'+tok)}catch(e){continue}
+    const h=u.hostname.replace(/^www\.|^m\./,'');
+    let id=null;
+    if(h==='youtu.be')id=u.pathname.slice(1,12);
+    else if(/youtube\.com$/.test(h)){id=u.searchParams.get('v');const m=u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{11})/);if(m)id=m[2];
+      const l=u.searchParams.get('list');if(l&&!id&&!/^RD/.test(l))lists.push(l)}
+    if(id&&/^[\w-]{11}$/.test(id))vids.push(id);
+  }
+  return{vids,lists};
+}
+function addIds(ids){
+  let n=0;for(const id of ids){queue.push({id,title:''});n++}
+  save();renderQ();fetchTitles();preload();return n;
+}
+$('addf').addEventListener('submit',async e=>{
+  e.preventDefault();const{vids,lists}=parse($('links').value);
+  if(!vids.length&&!lists.length){toast('No YouTube links found. Copy the link from the Share button and paste it here.');return}
+  $('links').value='';
+  let n=addIds(vids);
+  for(const l of lists){const ids=await loadPlaylist(l);if(ids.length)n+=addIds(ids);else toast('Could not read that playlist. It may be private.')}
+  if(n)toast(n+(n===1?' song':' songs')+' added.');
+});
+$('clear').onclick=()=>{if(!queue.length)return;queue=[];save();renderQ();preload();toast('Queue cleared.')};
+
+/* titles via oEmbed, quietly */
+let titling=false;
+async function fetchTitles(){
+  if(titling)return;titling=true;
+  try{
+    for(const it of queue.filter(q=>!q.title).slice(0,40)){
+      const w='https://www.youtube.com/watch?v='+it.id;let t='';
+      for(const src of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){
+        try{const r=await fetch(src+encodeURIComponent(w));if(r.ok){const j=await r.json();if(j.title){t=j.title;break}}}catch(e){}
+      }
+      if(t){it.title=t;save();renderQ()}
+    }
+  }finally{titling=false}
+}
+
+/* ---------- YouTube players ---------- */
+window.onYouTubeIframeAPIReady=()=>{
+  const pv={playsinline:1,rel:0,controls:1,origin:location.origin};
+  ['pA','pB'].forEach((id,i)=>{
+    D[i].p=new YT.Player(id,{width:'100%',height:'100%',playerVars:pv,events:{
+      onReady:()=>{D[i].ready=true;setVol(i,0);if(i===1)preload()},
+      onStateChange:e=>onState(i,e.data),
+      onError:e=>onErr(i,e.data)}});
+  });
+  loader=new YT.Player('pL',{width:200,height:200,playerVars:{origin:location.origin},events:{onStateChange:e=>{if(e.data===5&&loaderJob){const ids=loader.getPlaylist()||[];loaderJob(ids);loaderJob=null}}}});
+};
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Could not reach YouTube. Check the internet connection.',8000);document.head.appendChild(s)}
+
+function loadPlaylist(list){
+  return new Promise(res=>{
+    if(!loader?.cuePlaylist){res([]);return}
+    const t=setTimeout(()=>{loaderJob=null;res([])},10000);
+    loaderJob=ids=>{clearTimeout(t);res(ids)};
+    try{loader.cuePlaylist({listType:'playlist',list})}catch(e){clearTimeout(t);res([])}
+  });
+}
+function setVol(i,v){D[i].v=v;try{D[i].p?.setVolume(Math.round(v*cfg.master))}catch(e){}}
+function onState(i,s){
+  const d=D[i];
+  if(s===1){d.waiters.splice(0).forEach(f=>f(true));const t=d.p.getVideoData?.().title;if(t&&d.item&&!d.item.title){d.item.title=t;save()}}
+  if(s===5||s===1){const t=d.p.getVideoData?.().title;if(t&&d.item){d.item.title=t;const q=queue.find(x=>x.id===d.item.id);if(q&&!q.title){q.title=t;save();renderQ()}}}
+  if(s===0&&i===live&&!mixing&&started){if(queue.length)mix();else toast('The queue is empty. Add more songs.')}
+  renderDecks();
+}
+function onErr(i,code){
+  const d=D[i],it=d.item;
+  const why=code===101||code===150||code===153?'its owner does not allow it to play outside YouTube':code===100?'it was removed or is private':'YouTube could not play it';
+  if(code===153&&location.protocol==='file:'){toast('Open the mixer with Start mixer, not by opening the file.',8000);return}
+  if(it){toast('Skipped "'+(it.title||it.id)+'": '+why+'.');const q=queue.findIndex(x=>x.id===it.id);if(q===0&&i!==live)queue.splice(0,1),save(),renderQ()}
+  d.waiters.splice(0).forEach(f=>f(false));
+  if(i!==live){d.item=null;setTimeout(preload,300)}
+}
+
+/* ---------- deck logic ---------- */
+function preload(){
+  const o=1-live,d=D[o];
+  if(!d.ready||mixing)return;
+  const next=queue[0];
+  if(!next){if(d.item&&(d.p.getPlayerState?.()!==1)){d.item=null}renderDecks();renderGo();return}
+  if(d.item?.id===next.id){renderGo();return}
+  if(d.p.getPlayerState?.()===1&&started)return;
+  d.item={...next};setVol(o,0);
+  try{d.p.cueVideoById({videoId:next.id,startSeconds:cfg.st})}catch(e){}
+  renderDecks();renderGo();
+}
+function waitPlaying(i,ms){
+  return new Promise(res=>{
+    if(D[i].p.getPlayerState?.()===1)return res(true);
+    const t=setTimeout(()=>{res(D[i].p.getPlayerState?.()===1)},ms);
+    D[i].waiters.push(ok=>{clearTimeout(t);res(ok)});
+  });
+}
+async function mix(){
+  if(mixing||!D[0].ready||!D[1].ready)return;
+  if(!queue.length){toast('The queue is empty. Paste some links first.');return}
+  mixing=true;paused=false;$('pause').textContent='Pause';renderGo();
+  const out=live,inn=1-live,item=queue.shift();save();renderQ();
+  const P=D[inn];
+  try{
+    if(P.item?.id!==item.id){P.item={...item};setVol(inn,0);P.p.loadVideoById({videoId:item.id,startSeconds:cfg.st})}
+    else{setVol(inn,0);P.p.playVideo()}
+    const ok=await waitPlaying(inn,9000);
+    if(!ok){P.item=null;try{P.p.stopVideo()}catch(e){}mixing=false;renderGo();if(queue.length){toast('That song would not start, trying the next one.');setTimeout(mix,500)}return}
+    const outPlaying=started&&D[out].p.getPlayerState?.()===1;
+    const dur=(outPlaying?cfg.xf:Math.min(2,cfg.xf))*1000,v0=outPlaying?D[out].v:0,t0=performance.now();
+    started=true;
+    await new Promise(res=>{
+      const step=()=>{
+        const k=Math.min(1,(performance.now()-t0)/dur);
+        setVol(inn,Math.sin(k*Math.PI/2));if(outPlaying)setVol(out,v0*Math.cos(k*Math.PI/2));
+        renderLevels();
+        if(k<1)setTimeout(step,50);else res();
+      };step();
+    });
+    if(outPlaying||D[out].item){try{D[out].p.stopVideo()}catch(e){}}
+    if(D[out].item)hist.unshift({id:D[out].item.id,title:D[out].item.title});
+    D[out].item=null;setVol(out,0);
+    live=inn;D[inn].cutFor=null;
+  }finally{mixing=false;save();renderQ();renderDecks();setTimeout(preload,400)}
+}
+$('go').onclick=()=>mix();
+$('pause').onclick=togglePause;
+function togglePause(){
+  const d=D[live];if(!d.ready||!started)return;
+  if(paused){d.p.playVideo();paused=false;$('pause').textContent='Pause'}
+  else{d.p.pauseVideo();if(mixing)D[1-live].p.pauseVideo();paused=true;$('pause').textContent='Resume'}
+}
+
+/* auto mix watcher */
+setInterval(()=>{
+  renderTimes();
+  const d=D[live];if(!started||mixing||paused||!d.ready||!queue.length)return;
+  if(d.p.getPlayerState?.()!==1)return;
+  const dur=d.p.getDuration?.()||0,cur=d.p.getCurrentTime?.()||0;if(dur<5)return;
+  if(cfg.auto&&dur-cur<=cfg.xf+0.5){mix();return}
+  if(cfg.cut&&cur>=cfg.cutm*60&&dur-cur>cfg.xf+2&&d.cutFor!==d.item?.id){d.cutFor=d.item?.id;mix()}
+},250);
+
+/* ---------- rendering ---------- */
+const thumb=id=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/mqdefault.jpg';
+function renderQ(){
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>'<li><span class="num">'+(i+1)+'</span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||'YouTube video')+'</b><span>'+(i===0?'Up next, loaded on the idle deck':esc(q.id))+'</span></div><div class="acts"><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="dn" data-i="'+i+'" aria-label="Move down"'+(i<queue.length-1?'':' disabled')+'>↓</button><button class="hot" data-a="now" data-i="'+i+'">Mix now</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button></div></li>').join(''):'<li class="empty">Nothing queued. Paste links from YouTube or YouTube Music above.</li>';
+  $('hist').innerHTML=hist.length?hist.slice(0,30).map(q=>'<li><span class="num"></span><img alt="" src="'+thumb(q.id)+'"><div><b>'+esc(q.title||q.id)+'</b></div><div class="acts"><button data-a="again" data-id="'+esc(q.id)+'" data-t="'+esc(q.title||'')+'">Queue again</button></div></li>').join(''):'<li class="empty">Nothing played yet.</li>';
+  renderGo();
+}
+function onQClick(e){
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='up'&&i>0)[queue[i-1],queue[i]]=[queue[i],queue[i-1]];
+  if(a==='dn'&&i<queue.length-1)[queue[i+1],queue[i]]=[queue[i],queue[i+1]];
+  if(a==='rm')queue.splice(i,1);
+  if(a==='now'){const [x]=queue.splice(i,1);queue.unshift(x)}
+  if(a==='again'){queue.push({id:b.dataset.id,title:b.dataset.t});toast('Added to the end of the queue.')}
+  save();renderQ();
+  if(a==='now'){if(!mixing){preload();setTimeout(mix,250)}}else setTimeout(preload,100);
+}
+$('queue').addEventListener('click',onQClick);$('hist').addEventListener('click',onQClick);
+function renderGo(){
+  const g=$('go');g.classList.toggle('busy',mixing);g.firstChild.nodeValue=mixing?'Mixing':(started?'Mix to next':'Start the music');
+  $('gosub').textContent=queue.length?'Next: '+(queue[0].title||'YouTube video'):'Queue is empty';
+}
+function renderDecks(){
+  D.forEach((d,i)=>{
+    d.el.classList.toggle('live',started&&i===live);
+    const s=d.p?.getPlayerState?.();
+    d.el.querySelector('em').textContent=!d.item?'Idle':(started&&i===live?(mixing?'Fading out':'Live'):(mixing?'Fading in':(s===5||s===2||s===-1?'Ready':'Loading')));
+    d.el.querySelector('.ttl').textContent=d.item?(d.item.title||'YouTube video'):'Empty';
+  });
+  renderGo();
+}
+function renderTimes(){
+  D.forEach(d=>{
+    const cur=d.p?.getCurrentTime?.()||0,dur=d.p?.getDuration?.()||0;
+    const b=d.el.querySelectorAll('.bar i')[0],t=d.el.querySelectorAll('.times span');
+    b.style.width=(dur?100*cur/dur:0)+'%';t[0].textContent=mmss(cur);t[1].textContent=mmss(dur);
+  });
+  renderLevels();
+}
+function renderLevels(){D.forEach(d=>{const l=d.el.querySelector('.lvl .bar i');l.style.width=Math.round(d.v*100)+'%';d.el.querySelector('.lvl span').textContent=Math.round(d.v*cfg.master)})}
+
+/* ---------- settings ---------- */
+function bind(id,suf){const el=$(id),o=$(id+'o');el.value=cfg[id];o.textContent=cfg[id]+suf;el.addEventListener('input',()=>{cfg[id]=+el.value;o.textContent=el.value+suf;ls.set('cfg',cfg)})}
+bind('xf',' s');bind('st',' s');
+$('st').addEventListener('change',()=>{const o=1-live;if(D[o].item&&!mixing){D[o].item=null;preload()}});
+$('auto').checked=cfg.auto;$('auto').onchange=()=>{cfg.auto=$('auto').checked;ls.set('cfg',cfg)};
+$('cut').checked=cfg.cut;$('cut').onchange=()=>{cfg.cut=$('cut').checked;ls.set('cfg',cfg)};
+$('cutm').value=cfg.cutm;$('cutm').onchange=()=>{const v=+$('cutm').value;if(v>=0.5){cfg.cutm=v;ls.set('cfg',cfg)}};
+$('master').value=cfg.master;$('master').addEventListener('input',()=>{cfg.master=+$('master').value;ls.set('cfg',cfg);D.forEach((d,i)=>setVol(i,d.v))});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='n'||e.key==='N'||e.key==='ArrowRight'){e.preventDefault();mix()}
+  if(e.key===' '){e.preventDefault();togglePause()}
+});
+renderQ();renderDecks();fetchTitles();
+}
+</script>
+</body>
+</html>
