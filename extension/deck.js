@@ -87,12 +87,12 @@
     try {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160;
       const N = 256, proc = ctx.createScriptProcessor(N, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
-      const en = []; let silent = 0, t0p = null, got = 0;
+      const en = []; let silent = 0, t0p = null, got = 0, vt0 = null;
       proc.onaudioprocess = ev => {
         if (video.paused) return;
         const d = ev.inputBuffer.getChannelData(0); let s = 0;
         for (let k = 0; k < d.length; k++) s += d[k] * d[k];
-        if (t0p == null) t0p = ev.playbackTime;
+        if (t0p == null) { t0p = ev.playbackTime; vt0 = video.currentTime; }
         // place each block by its own clock time, so a skipped callback leaves a gap instead of shifting the beat
         en[Math.round((ev.playbackTime - t0p) * ctx.sampleRate / N)] = s; got++; if (s < 1e-7) silent++;
       };
@@ -114,7 +114,11 @@
       for (let L = L1; L <= L2; L++) { const bpm = 60 / (L * hop), w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 115) / 0.9, 2)); const sc = r[L] * w; if (sc > bs) { bs = sc; best = L; } }
       let Lf = best;
       if (best > L1 && best < L2) { const a = r[best - 1], b = r[best], c = r[best + 1], den = a - 2 * b + c; if (den) Lf = best + 0.5 * (a - c) / den; }
-      return { bpm: Math.round(600 / (Lf * hop)) / 10 };
+      /* beat position: the offset whose comb of beats collects the most onset energy */
+      let bp = 0, bv = -Infinity; const Lr = Math.max(1, Math.round(Lf));
+      for (let ph = 0; ph < Lr; ph++) { let sc = 0; for (let t = ph; t < on.length; t += Lf) { const k = Math.round(t); sc += on[k] + 0.5 * ((on[k - 1] || 0) + (on[k + 1] || 0)); } if (sc > bv) { bv = sc; bp = ph; } }
+      const anchor = vt0 != null ? Math.max(0, vt0 + bp * hop - (ctx.outputLatency || 0)) : null;
+      return { bpm: Math.round(600 / (Lf * hop)) / 10, anchor };
     } finally { measuring = false; }
   }
 
@@ -124,7 +128,7 @@
     if (m.cmd === 'eq') { eq = { low: +m.low || 0, mid: +m.mid || 0, high: +m.high || 0 }; const e = await ensure(); applyEq(); send({ type: 'eq', err: e }); }
     if (m.cmd === 'route') { await ensure(); const r = await route(m.label); send({ type: 'route', label: m.label, err: r }); }
     if (m.cmd === 'bpm') { send({ type: 'bpm-start', id: m.id }); const r = await measure(m.seconds || 14); send(Object.assign({ type: 'bpm', id: m.id }, r)); }
-    if (m.cmd === 'ping') send({ type: 'hello', version: '1.0.1', on: !!src });
+    if (m.cmd === 'ping') send({ type: 'hello', version: '1.1.0', on: !!src });
   });
-  send({ type: 'hello', version: '1.0.1', on: false });
+  send({ type: 'hello', version: '1.1.0', on: false });
 })();

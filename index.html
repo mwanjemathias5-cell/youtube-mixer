@@ -199,12 +199,22 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .bin select{background:var(--top);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--ink);min-width:220px}
 .bin [hidden]{display:none}
 .tr.cued{box-shadow:inset 0 0 0 2px var(--gold)}
+.dA .side{grid-column:1;grid-row:1}.dA .plat{grid-column:2;grid-row:1}.dB .plat{grid-column:1;grid-row:1}.dB .side{grid-column:2;grid-row:1}
+.hc{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hc button{height:40px;border-radius:6px;border:1px solid var(--line);background:var(--top);font-size:12px;font-weight:700;color:var(--mute);text-align:left;padding:0 10px;border-left:5px solid var(--mc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc button.set{background:color-mix(in srgb,var(--mc) 22%,var(--top));color:var(--ink)}
+.hc button.hit{background:var(--mc);color:#111}
+.hc button small{font-weight:500;opacity:.8;margin-left:4px}
+.strip .hm{position:absolute;top:0;bottom:0;width:2px;background:var(--mc)}
+.strip .hm b{position:absolute;bottom:1px;left:3px;font-size:9px;color:var(--mc);font-weight:800}
+.bt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#333;margin-right:6px;vertical-align:1px}
+.bt.on{background:var(--c);box-shadow:0 0 6px var(--c)}
 /* responsive */
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
   .rig{grid-template-columns:minmax(0,1fr);grid-template-areas:"hA" "dA" "vA" "tA" "mx" "hB" "dB" "vB" "tB"}
   .hB{border-left:0;border-top:1px solid var(--line)}
-  .deck,.dB{grid-template-columns:80px minmax(0,1fr)}.dB .side{order:0}
+  .deck,.dB{grid-template-columns:80px minmax(0,1fr)}.dB .side{order:0;grid-column:1}.dB .plat{grid-column:2}
   .plat{width:min(100%,260px)}
   .vid{border:0}.scr{height:auto}
   .tB{flex-direction:row}
@@ -239,12 +249,12 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 <div class="rig">
   <!-- deck A header -->
   <div class="hd hA A" id="h0">
-    <div class="hrow"><div class="art">A</div><div><div class="ti">Empty</div><div class="ar">Load a song from the library</div></div><div><div class="cd mono">-00:00<small>.00</small></div><div class="stt">IDLE</div></div><div class="bpmh"><div class="v mono">--</div><div class="l">BPM</div></div></div>
+    <div class="hrow"><div class="art">A</div><div><div class="ti">Empty</div><div class="ar">Load a song from the library</div></div><div><div class="cd mono">-00:00<small>.00</small></div><div class="stt"><i class="bt" title="Beat: flashes on each beat once the BPM is tapped or detected"></i>IDLE</div></div><div class="bpmh"><div class="v mono">--</div><div class="l">BPM</div></div></div>
     <div class="strip" title="Click to jump to that point"><div class="pl"></div><div class="mk" hidden><span>MIX</span></div><div class="cue" hidden></div><div class="ph"></div></div>
   </div>
   <!-- deck B header -->
   <div class="hd hB B" id="h1">
-    <div class="hrow"><div class="art">B</div><div><div class="ti">Empty</div><div class="ar">Load a song from the library</div></div><div><div class="cd mono">-00:00<small>.00</small></div><div class="stt">IDLE</div></div><div class="bpmh"><div class="v mono">--</div><div class="l">BPM</div></div></div>
+    <div class="hrow"><div class="art">B</div><div><div class="ti">Empty</div><div class="ar">Load a song from the library</div></div><div><div class="cd mono">-00:00<small>.00</small></div><div class="stt"><i class="bt" title="Beat: flashes on each beat once the BPM is tapped or detected"></i>IDLE</div></div><div class="bpmh"><div class="v mono">--</div><div class="l">BPM</div></div></div>
     <div class="strip" title="Click to jump to that point"><div class="pl"></div><div class="mk" hidden><span>MIX</span></div><div class="cue" hidden></div><div class="ph"></div></div>
   </div>
 
@@ -257,6 +267,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
       <div class="vl">VOLUME</div>
     </div>
     <div class="plat"><div class="ring"></div><div class="disc"><div class="lbl">A</div><div class="needle"></div></div></div>
+    <div class="hc" role="group" aria-label="Marks"></div>
   </div>
 
   <div class="vid vA A"><span class="lab">A</span><div class="scr"><div id="pA"></div></div></div>
@@ -271,6 +282,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
       <div class="vl">VOLUME</div>
     </div>
     <div class="plat"><div class="ring"></div><div class="disc"><div class="lbl">B</div><div class="needle"></div></div></div>
+    <div class="hc" role="group" aria-label="Marks"></div>
   </div>
 
   <div class="tr tA A" id="t0">
@@ -313,7 +325,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button></form>
   </div>
-  <div class="how">Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM.</div>
+  <div class="how">Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known.</div>
   <table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table>
 </section>
 <div id="loader"></div>
@@ -354,6 +366,12 @@ const saveCfg=()=>ls.set('cfg',cfg);
 let queue=ls.get('queue',[]),hist=ls.get('hist',[]),bpmDb=ls.get('bpm',{});
 const save=()=>{ls.set('queue',queue);ls.set('hist',hist.slice(0,50))};
 const saveBpm=()=>ls.set('bpm',bpmDb);
+let marksDb=ls.get('marks',{});const saveMarks=()=>ls.set('marks',marksDb);
+const MC=['#ff5a5a','#ffb23f','#38d39f','#3d9bff'];
+const marksOf=id=>{const m=marksDb[id]||[null,null,null,null];return m.length<4?m.concat([null,null,null,null]).slice(0,4):m};
+const firstMark=id=>marksOf(id).find(v=>v!=null);
+const gridOf=id=>{const b=bpmDb[id];return b&&b.v&&b.anchor!=null?{bpm:b.v,anchor:b.anchor}:null};
+const curT=i=>{try{return D[i].p.getCurrentTime()||0}catch(e){return 0}};
 const D=[0,1].map(i=>({i,H:$('h'+i),K:$('d'+i),T:$('t'+i),V:document.querySelector(i?'.vB':'.vA'),p:null,ready:false,item:null,queued:false,vol:-1,waiters:[],taps:[],tz:false}));
 let x=cfg.x,mixing=false,teasing=false,loader=null,loaderJob=null;
 const st=i=>{try{return D[i].p?.getPlayerState?.()}catch(e){return -1}};
@@ -543,29 +561,73 @@ async function tease(src){
   if(!D[0].ready||!D[1].ready)return;
   const L=live();let o=src.deck!=null?src.deck:1-L;
   if(!playing(L)&&!playing(1-L)){toast('Start a song first. A tease plays over the music that is on.');return}
-  if(o===L&&playing(L)){toast('That deck is the one playing. Tease uses the other deck.');return}
-  const d=D[o];if(playing(o)){toast('Deck '+(o?'B':'A')+' is already playing.');return}
+  if(o===L&&playing(L)&&!D[o].cue){toast('That deck is the one playing. Tease uses the other deck.');return}
+  const d=D[o];
   const prev=d.item?{item:{...d.item},queued:d.queued}:null;let item,temp=false;
-  if(src.q!=null){item=queue[src.q];if(!item)return;temp=true;d.item={...item};d.queued=false;d.ticksFor=null;
-    try{d.p.loadVideoById({videoId:item.id,startSeconds:startOf(item)})}catch(e){}}
-  else{item=d.item;if(!item){toast('Load a song on deck '+(o?'B':'A')+' first.');return}try{d.p.playVideo()}catch(e){}}
-  if(d.cue)setCue(o,false);
-  teasing=true;d.tz=true;renderAll();
+  if(src.q!=null){item=queue[src.q];if(!item)return;temp=true}else{item=d.item;if(!item){toast('Load a song on deck '+(o?'B':'A')+' first.');return}}
+  const at=src.at!=null?src.at:(firstMark(item.id)??startOf(item));
+  const wasCue=!!d.cue;
+  /* on-beat entry: aim the mark at a beat of the song on air at least 1.5 s from now */
+  const g=playing(L)&&D[L].item?gridOf(D[L].item.id):null;let tb=null,pos=at;
+  if(g){const p=60/g.bpm,now=curT(L);tb=g.anchor+Math.ceil((now+1.5-g.anchor)/p)*p;pos=Math.max(0,at-(tb-now))}
+  teasing=true;d.tz=true;
+  if(wasCue){d.cue=false;tell(o,{cmd:'route',label:''});d.vol=-1;apply();renderBooster()}
+  renderAll();
   const x0=x,xt=Math.min(1,Math.max(0,x0+(o===1?0.42:-0.42)));
   try{
+    if(temp){d.item={...item};d.queued=false;d.ticksFor=null;try{d.p.loadVideoById({videoId:item.id,startSeconds:pos})}catch(e){}}
+    else{try{d.p.seekTo(pos,true);d.p.playVideo()}catch(e){}}
     if(!await waitPlaying(o,9000)){toast('That song would not start.');return}
-    await slide(xt,1500);
-    await sleep(Math.max(1,cfg.tz-3)*1000);
+    let rise=1500;
+    if(tb!=null){
+      const exp=at-(tb-curT(L));if(exp>0&&Math.abs(curT(o)-exp)>0.06)try{d.p.seekTo(exp+0.05,true)}catch(e){}
+      const t0=performance.now(),lim=(tb-curT(L))*1000+3000;
+      while(curT(L)<tb-0.03&&performance.now()-t0<lim&&playing(L))await sleep(12);
+      if(Math.abs(curT(o)-at)>0.15)try{d.p.seekTo(at,true)}catch(e){}
+      rise=350;
+    }else if(Math.abs(curT(o)-at)>1){try{d.p.seekTo(at,true)}catch(e){}}
+    await slide(xt,rise);
+    await sleep(Math.max(1,cfg.tz-rise/1000-1.5)*1000);
     await slide(x0,1500);
   }finally{
-    try{d.p.pauseVideo();d.p.seekTo(startOf(item),true)}catch(e){}
+    try{d.p.pauseVideo();d.p.seekTo(at,true)}catch(e){}
     if(temp){
       if(prev){d.item=prev.item;d.queued=prev.queued;try{d.p.cueVideoById({videoId:prev.item.id,startSeconds:startOf(prev.item)})}catch(e){}}
       else{d.item=null;d.queued=false;try{d.p.stopVideo()}catch(e){}}
     }
-    d.tz=false;teasing=false;d.ticksFor=null;renderAll();renderQ();setTimeout(preload,300);
+    if(wasCue){d.cue=true;tell(o,{cmd:'route',label:cfg.hp});d.vol=-1;apply()}
+    d.tz=false;teasing=false;d.ticksFor=null;renderBooster();renderAll();renderQ();setTimeout(preload,300);
   }
 }
+
+/* marks: four per song. Empty pad sets a mark where the song is now. A set pad teases from that mark
+   on the waiting deck, or jumps there on the deck that is on air. Shift-click jumps without teasing.
+   Right-click (or press and hold) clears it. */
+function hot(i,k,ev){
+  const d=D[i];if(!d.ready)return;
+  if(!d.item){toast('Load a song on deck '+(i?'B':'A')+' first.');return}
+  const id=d.item.id,m=marksOf(id);
+  if(m[k]==null){m[k]=Math.round(curT(i)*100)/100;marksDb[id]=m;saveMarks();renderMarks(i);renderQ();toast('Mark '+(k+1)+' set at '+mmss(m[k])+'.');return}
+  const onAir=i===live()&&playing(i)&&!d.cue;
+  if(onAir||ev.shiftKey||!(playing(0)||playing(1))||(playing(i)&&!d.cue)){try{d.p.seekTo(m[k],true)}catch(e){}flashPad(i,k);return}
+  flashPad(i,k);tease({deck:i,at:m[k]});
+}
+function clearMark(i,k){const d=D[i];if(!d.item)return;const m=marksOf(d.item.id);if(m[k]==null)return;m[k]=null;marksDb[d.item.id]=m;saveMarks();renderMarks(i);renderQ();toast('Mark '+(k+1)+' cleared.')}
+function flashPad(i,k){const b=D[i].K.querySelectorAll('.hc button')[k];if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),400)}}
+function renderMarks(i){
+  const d=D[i],m=d.item?marksOf(d.item.id):[null,null,null,null],box=d.K.querySelector('.hc');
+  box.innerHTML=m.map((v,k)=>'<button data-hc="'+k+'" style="--mc:'+MC[k]+'" class="'+(v!=null?'set':'')+'" title="'+(v!=null?'Click: tease from here (or jump, on the deck on air). Shift-click: jump. Right-click: clear.':'Click to mark this moment')+'">'+(k+1)+'<small>'+(v!=null?mmss(v):'mark')+'</small></button>').join('');
+  const strip=d.H.querySelector('.strip');strip.querySelectorAll('.hm').forEach(e=>e.remove());
+  let dur=0;try{dur=d.item?d.p.getDuration()||0:0}catch(e){}
+  if(dur)m.forEach((v,k)=>{if(v==null)return;const e=document.createElement('i');e.className='hm';e.style.setProperty('--mc',MC[k]);e.style.left=(100*v/dur)+'%';e.innerHTML='<b>'+(k+1)+'</b>';strip.appendChild(e)});
+}
+D.forEach(d=>{
+  const box=d.K.querySelector('.hc');let hold=null;
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-hc]');if(b&&!b.dataset.held)hot(d.i,+b.dataset.hc,e);if(b)delete b.dataset.held});
+  box.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-hc]');if(!b)return;e.preventDefault();clearMark(d.i,+b.dataset.hc)});
+  box.addEventListener('touchstart',e=>{const b=e.target.closest('[data-hc]');if(!b)return;hold=setTimeout(()=>{b.dataset.held=1;clearMark(d.i,+b.dataset.hc)},650)},{passive:true});
+  box.addEventListener('touchend',()=>clearTimeout(hold));
+});
 
 /* transport, tap tempo, jog */
 D.forEach(d=>{
@@ -610,7 +672,7 @@ function tap(i){
   const iv=[];for(let k=1;k<d.taps.length;k++)iv.push(d.taps[k]-d.taps[k-1]);
   const bpm=Math.round(600000/(iv.reduce((a,b)=>a+b,0)/iv.length))/10;
   if(!d.item){d.K.querySelector('.bpmv').textContent=bpm.toFixed(1);d.K.querySelector('.bpms').textContent='Load a song to save it';return}
-  bpmDb[d.item.id]={v:bpm,src:'tap'};saveBpm();renderDeck(i);renderQ();
+  bpmDb[d.item.id]={v:bpm,src:'tap',anchor:playing(i)?Math.max(0,curT(i)-0.04):null};saveBpm();renderDeck(i);renderQ();
 }
 
 /* crossfader by hand */
@@ -710,16 +772,17 @@ window.addEventListener('message',e=>{
   if(m.type==='route'&&m.err){const why=m.err==='no-permission'?'Open Booster and press Find my headphones first.':m.err==='not-found'?'Those headphones are not connected.':'Chrome would not switch the output ('+m.err+').';toast('Deck '+(i?'B':'A')+': '+why,7000);if(D[i].cue){D[i].cue=false;D[i].vol=-1;renderBooster();apply()}}
   if(m.type==='eq'&&m.err==='blocked')toast('Click once on deck '+(i?'B':'A')+"'s video, then move the slider again. Chrome needs one click there before the Booster can shape its sound.",8000);
   if(m.type==='bpm-start')D[i].T.querySelector('[data-k=det]').textContent='Listening…';
-  if(m.type==='bpm'){D[i].T.querySelector('[data-k=det]').textContent='Detect BPM';
-    if(m.bpm&&m.id){bpmDb[m.id]={v:m.bpm,src:'detected'};saveBpm();renderAll();renderQ();toast('Deck '+(i?'B':'A')+': about '+m.bpm+' BPM.')}
-    else toast('Deck '+(i?'B':'A')+': '+({'not-playing':'play the song while it listens.',silent:'it heard nothing. Turn the deck up or cue it in your headphones.',blocked:'click once on its video, then try again.'}[m.err]||'could not measure the BPM ('+m.err+').'),7000)}
+  if(m.type==='bpm'){D[i].T.querySelector('[data-k=det]').textContent='Detect BPM';D[i].detecting=false;const wasAuto=D[i].autoDet;D[i].autoDet=false;if(wasAuto&&m.bpm){bpmDb[m.id]={v:m.bpm,src:'detected',anchor:m.anchor??null};saveBpm();renderAll();renderQ();return}
+    if(m.bpm&&m.id){bpmDb[m.id]={v:m.bpm,src:'detected',anchor:m.anchor??null};D[i].detecting=false;saveBpm();renderAll();renderQ();toast('Deck '+(i?'B':'A')+': about '+m.bpm+' BPM.')}
+    else if(!wasAuto)toast('Deck '+(i?'B':'A')+': '+({'not-playing':'play the song while it listens.',silent:'it heard nothing. Turn the deck up or cue it in your headphones.',blocked:'click once on its video, then try again.'}[m.err]||'could not measure the BPM ('+m.err+').'),7000)}
 });
 function setCue(i,on){
   const d=D[i];
   if(on&&!cfg.hp){$('bpanel').hidden=false;toast('Choose your headphones first.');return}
+  if(on&&playing(i)&&i===live()&&gain(i)>0.05&&!teasing){toast('Deck '+(i?'B':'A')+' is playing to the crowd. Cue the other deck, or move the crossfader across first.',6000);return}
   d.cue=on;tell(i,{cmd:'route',label:on?cfg.hp:''});d.vol=-1;apply();renderBooster();
 }
-function detect(i){const d=D[i];if(!d.item){toast('Load a song on that deck first.');return}if(!playing(i)){toast('Play the song first. The Booster listens for about 14 seconds.');return}tell(i,{cmd:'bpm',id:d.item.id,seconds:14})}
+function detect(i,auto){const d=D[i];if(!d.item){if(!auto)toast('Load a song on that deck first.');return}if(!playing(i)){if(!auto)toast('Play the song first. The Booster listens for about 14 seconds.');return}if(d.detecting)return;d.detecting=true;d.autoDet=!!auto;tell(i,{cmd:'bpm',id:d.item.id,seconds:14})}
 function renderBooster(){
   $('bstb').classList.toggle('ok',ext);$('bstb').textContent=ext?'Booster on':'Booster';
   document.querySelectorAll('.bst').forEach(b=>b.hidden=!ext);
@@ -748,13 +811,13 @@ setTimeout(()=>{if(!ext)D.forEach((d,i)=>tell(i,{cmd:'ping'}))},4000);
 /* ---------- loops ---------- */
 setInterval(()=>{apply();renderMeters();D.forEach((d,i)=>renderClock(i))},60);
 setInterval(()=>{
-  D.forEach((d,i)=>renderDeck(i));
+  D.forEach((d,i)=>{renderDeck(i);if(ext&&d.item&&playing(i)&&!d.detecting&&!d.tz&&curT(i)>4&&(!bpmDb[d.item.id]||bpmDb[d.item.id].anchor==null)&&!d.autoTried?.has(d.item.id)){(d.autoTried=d.autoTried||new Set()).add(d.item.id);detect(i,true)}});
   if(busy()||!cfg.auto&&!cfg.cut)return;
   const L=live(),d=D[L];if(!d.ready||!playing(L)||(x>0&&x<1))return;
   if(!queue.length&&!(D[1-L].item&&!playing(1-L)))return;
   let dur=0,cur=0;try{dur=d.p.getDuration()||0;cur=d.p.getCurrentTime()||0}catch(e){}
   if(dur<5)return;
-  if(cfg.auto&&dur-cur<=cfg.xf+0.5){mix();return}
+  if(cfg.auto&&dur-cur<=cfg.xf+0.5){const o=1-L,od=D[o];if(od.cue&&od.item){try{od.p.pauseVideo();od.p.seekTo(firstMark(od.item.id)??startOf(od.item),true)}catch(e){}}mix();return}
   if(cfg.cut&&cur>=cfg.cutm*60&&dur-cur>cfg.xf+2&&d.cutFor!==d.item?.id){d.cutFor=d.item?.id;mix()}
 },250);
 
@@ -769,7 +832,7 @@ function renderDeck(i){
   d.H.querySelector('.bpmh .v').textContent=bp;
   d.K.querySelector('.bpmv').textContent=bp;
   if(!d.taps.length||performance.now()-d.taps.at(-1)>2200)d.K.querySelector('.bpms').innerHTML=it?(bpmDb[it.id]?.src==='deezer'?'BPM from Deezer<br>tap to check':bpmDb[it.id]?.src==='detected'?'BPM (detected)':bpmDb[it.id]?'BPM (tapped)':'Tap along to<br>measure BPM'):'BPM';
-  d.H.querySelector('.stt').textContent=!it?'IDLE':d.tz?'TEASING':s===1?(mixing?'MIXING':(gain(i)>0.01?'ON AIR':'SILENT')):s===3?'LOADING':s===2?'PAUSED':'READY';
+  d.H.querySelector('.stt').lastChild.nodeValue=!it?'IDLE':d.tz?'TEASING':s===1?(mixing?'MIXING':(gain(i)>0.01?'ON AIR':'SILENT')):s===3?'LOADING':s===2?'PAUSED':'READY';
   const lb=d.K.querySelector('.lbl');lb.style.backgroundImage=it?'url("'+thumb(it.id,'hqdefault')+'")':'';if(lb.firstChild?.nodeType===3)lb.firstChild.nodeValue=it?'':(i?'B':'A');
   d.T.querySelector('.pp').textContent=s===1?'❚❚':'▶';
   d.T.querySelector('[data-k=tease]').disabled=busy()&&!d.tz;
@@ -789,6 +852,8 @@ function renderClock(i){
   const r=Math.max(0,dur-cur),cs=Math.floor((r%1)*100);
   d.H.querySelector('.cd').innerHTML='-'+String(Math.floor(r/60)).padStart(2,'0')+':'+String(Math.floor(r%60)).padStart(2,'0')+'<small>.'+String(cs).padStart(2,'0')+'</small>';
   const f=dur?Math.min(1,cur/dur):0;d.H.querySelector('.pl').style.width=(100*f)+'%';d.H.querySelector('.ph').style.left=(100*f)+'%';
+  const g=d.item&&playing(i)?gridOf(d.item.id):null;d.H.querySelector('.bt').classList.toggle('on',!!g&&((((cur-g.anchor)*g.bpm/60)%1+1)%1)<0.18);
+  if(d.item&&d.marksFor!==d.item.id+'|'+(dur>0)){d.marksFor=d.item.id+'|'+(dur>0);renderMarks(i)}else if(!d.item&&d.marksFor){d.marksFor=null;renderMarks(i)}
 }
 const LED=16;
 for(const id of ['vu0','vu1'])$(id).innerHTML=Array.from({length:LED},(_,k)=>'<b class="'+(k>=LED-2?'r':k>=LED-5?'y':'')+'"></b>').join('');
@@ -808,7 +873,7 @@ function renderGo(){
 }
 function renderQ(){
   $('cnt').textContent=queue.length?queue.length+(queue.length===1?' song':' songs'):'';
-  $('queue').innerHTML=queue.length?queue.map((q,i)=>{const pt=parseTitle(q.title),b=bpmDb[q.id];return '<tr draggable="true" data-q="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(q.id)+'"></td><td class="tt"><b>'+esc(pt.song||'YouTube video')+'</b><small>'+esc(pt.artist)+(i===0?(pt.artist?' · ':'')+'next up':'')+'</small></td><td class="bp"><input class="bpi mono" data-b="'+i+'" value="'+(b?Math.round(b.v*10)/10:'')+'" placeholder="--" title="'+(b?.src==='deezer'?'BPM from Deezer, may be off. Tap on a deck to check.':'Type the BPM or tap it on a deck')+'" aria-label="BPM"></td><td class="sa"><input class="sai mono" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start at"></td><td class="ac"><button class="la" data-a="A" data-i="'+i+'">Deck A</button><button class="lb" data-a="B" data-i="'+i+'">Deck B</button><button class="tz" data-a="tz" data-i="'+i+'">Tease</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join(''):'<tr class="empty"><td colspan="6">Nothing here yet. Paste links from YouTube or YouTube Music above.</td></tr>';
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>{const pt=parseTitle(q.title),b=bpmDb[q.id];return '<tr draggable="true" data-q="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(q.id)+'"></td><td class="tt"><b>'+esc(pt.song||'YouTube video')+'</b><small>'+esc(pt.artist)+(i===0?(pt.artist?' · ':'')+'next up':'')+(marksOf(q.id).some(v=>v!=null)?' · marks '+marksOf(q.id).map((v,k)=>v!=null?(k+1):null).filter(Boolean).join(','):'')+'</small></td><td class="bp"><input class="bpi mono" data-b="'+i+'" value="'+(b?Math.round(b.v*10)/10:'')+'" placeholder="--" title="'+(b?.src==='deezer'?'BPM from Deezer, may be off. Tap on a deck to check.':'Type the BPM or tap it on a deck')+'" aria-label="BPM"></td><td class="sa"><input class="sai mono" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start at"></td><td class="ac"><button class="la" data-a="A" data-i="'+i+'">Deck A</button><button class="lb" data-a="B" data-i="'+i+'">Deck B</button><button class="tz" data-a="tz" data-i="'+i+'">Tease</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join(''):'<tr class="empty"><td colspan="6">Nothing here yet. Paste links from YouTube or YouTube Music above.</td></tr>';
   renderGo();
 }
 $('queue').addEventListener('change',e=>{
