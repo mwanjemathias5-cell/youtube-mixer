@@ -1,0 +1,16 @@
+{
+  "name": "Cocktail bar",
+  "short_name": "Cocktails",
+  "description": "Plan the party bar: drinks, shopping list in shillings, bar prep, one-glass recipes and a guest menu with a QR code.",
+  "start_url": "./#menu",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12332b",
+  "theme_color": "#12332b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cocktail bar</title>
+<meta name="description" content="Plan the party bar on your phone: drinks and recipes, shopping list in Uganda shillings, bar prep, one-glass recipes while you pour, and a menu guests open with a QR code.">
+<meta name="theme-color" content="#12332b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cocktail bar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1716);--soft:light-dark(#f3f5f4,#16211f);--line:light-dark(#dfe5e3,#2a3a37);--ink:light-dark(#16201e,#ecf2ef);--mute:light-dark(#5b6b67,#9fb2ad);--band:#12332b;--acc:#b0154f;--acc2:#f2d54b;--navh:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:500;border:1px solid var(--line)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc);flex:none}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--band);color:#f3efe6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hd{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.hd h1{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .st{font-size:12px;color:#bcd3cb}
+.hd button{min-height:40px;padding:0 12px;background:#1d4a3f;border-color:#2c5c50;color:#f3efe6}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--navh) + 32px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--band);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0004}
+nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--navh);color:#9fbfb5;text-decoration:none;font-size:12px;font-weight:500}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--acc2)}
+h2{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 12px}
+h3{font-size:17px;margin:0 0 6px}
+.note{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1 1 auto}
+ul,ol{list-style:none;margin:0;padding:0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.party{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;background:var(--soft)}
+.party>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.party>summary::-webkit-details-marker{display:none}
+.party>summary b{display:block;font-weight:500}.party>summary span{font-size:14px;color:var(--mute)}
+.party>summary i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;white-space:nowrap}
+.party .in{padding:0 14px 14px;display:grid;gap:12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
+.sum div{font-size:13px;color:var(--mute)}
+.sum b{display:block;font-size:22px;color:var(--ink);font-weight:700;line-height:1.2}
+.picks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.picks li:first-child{border-top:0}
+.picks b{display:block;font-weight:500}
+.picks span{display:block;font-size:13px;color:var(--mute)}
+.picks select{width:auto;min-height:40px;font-size:14px;padding:4px 8px}
+/* menu card */
+.card{--c-bg:#12332b;--c-ink:#f3efe6;--c-acc:#f2d54b;--c-tag:#f49ac1;background:var(--c-bg);color:var(--c-ink);border-radius:16px;padding:clamp(24px,7vw,48px);display:flex;flex-direction:column;overflow:hidden;margin:16px 0}
+.card.hibiscus{--c-bg:#7d1238;--c-ink:#fff1f5;--c-acc:#ffd166;--c-tag:#ffc2d6}
+.card.clean{--c-bg:#ffffff;--c-ink:#1b1b1b;--c-acc:#b0154f;--c-tag:#5b6b67;border:1px solid #dfe5e3}
+.card .ct{font:400 clamp(30px,8vw,48px)/1.05 "DM Serif Display",Georgia,serif;text-align:center;margin:0}
+.card .cs{text-align:center;color:var(--c-acc);margin:8px 0 0;font-size:clamp(14px,3.8vw,18px)}
+.card .rule{height:2px;background:var(--c-acc);width:64px;margin:clamp(16px,5vw,28px) auto;opacity:.9}
+.card ul{display:flex;flex-direction:column;gap:clamp(16px,4.5vw,24px)}
+.card li .n{display:flex;justify-content:space-between;gap:12px;font:400 clamp(22px,6vw,30px)/1.1 "DM Serif Display",Georgia,serif}
+.card li .n i{font-style:normal;color:var(--c-acc);font:500 clamp(15px,4vw,20px) Outfit,sans-serif;white-space:nowrap}
+.card li .d{margin:4px 0 0;font-size:clamp(14px,3.8vw,16px);opacity:.9}
+.card li .t{font-size:clamp(12px,3.3vw,14px);color:var(--c-tag);margin-top:2px}
+.card .cf{text-align:center;font-size:clamp(13px,3.4vw,15px);opacity:.85;margin-top:clamp(18px,5vw,28px)}
+.card:fullscreen{border-radius:0;margin:0;padding:6vh 8vw;justify-content:center}
+/* pour */
+.pour{display:grid;gap:12px}
+.pc{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pc>button{width:100%;border:0;border-radius:0;min-height:64px;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--soft);padding:12px 16px}
+.pc>button b{font:400 24px/1.1 "DM Serif Display",Georgia,serif}
+.pc>button span{font-size:13px;color:var(--mute)}
+.pc .pb{padding:14px 16px;display:none}
+.pc.open .pb{display:block}
+.pc .sw{display:flex;gap:6px;margin-bottom:12px}
+.pc .sw button{flex:1;min-height:40px}
+.pc .sw button[aria-pressed=true]{background:var(--band);color:#f3efe6;border-color:var(--band)}
+.pc ul li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:20px}
+.pc ul li b{font-weight:700;white-space:nowrap}
+.pc p{font-size:17px;margin:12px 0 0;white-space:pre-wrap}
+/* drinks editor */
+.drk{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
+.drk>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px}
+.drk>summary::-webkit-details-marker{display:none}
+.drk>summary b{font-size:18px;font-weight:500}
+.drk>summary span{display:block;color:var(--mute);font-size:14px}
+.drk>summary em{font-style:normal;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.drk>summary em.on{background:var(--acc);color:#fff}
+.ed{padding:0 16px 16px;display:grid;gap:12px}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 2.6em 44px;gap:6px;align-items:center;margin-bottom:8px}
+.ing span{font-size:14px;color:var(--mute)}
+.ing button{padding:0}
+/* shopping */
+.shop li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.shop li input[type=checkbox]{grid-row:span 2}
+.shop li b{font-weight:500}
+.shop li .q{font-size:13px;color:var(--mute);grid-column:2}
+.shop li .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shop li .pp{grid-column:3;width:7.5em;min-height:36px;padding:4px 8px;text-align:right;font-size:14px}
+.shop li.got b,.shop li.got .q{text-decoration:line-through;opacity:.6}
+.shop .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding:14px 0}
+/* prep */
+.bar{display:grid;gap:12px}
+.bar article{border:1px solid var(--line);border-radius:14px;padding:16px}
+.bar .big{font-size:30px;font-weight:700;line-height:1}
+.bar ul li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.bar p{margin:10px 0 0;font-size:15px;white-space:pre-wrap}
+/* sheets */
+dialog{border:0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog h2{margin-bottom:6px}
+#qr{display:flex;justify-content:center;padding:16px;background:#fff;border-radius:12px;margin:12px 0}
+#qr img,#qr canvas{width:min(70vw,300px)!important;height:auto!important}
+.link{font-size:12px;word-break:break-all;color:var(--mute);max-height:4.5em;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--band);color:#f3efe6;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:92vw;box-shadow:0 6px 20px #0005}
+/* guest view */
+body.guest header,body.guest nav.tabs,body.guest main{display:none}
+#guest{display:none;min-height:100vh}
+body.guest #guest{display:block}
+#guest .card{margin:0;border-radius:0;min-height:100vh;justify-content:center;padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1 id="ht">Cocktail bar</h1><span class="st" id="st"></span><button id="undo" disabled>Undo</button></div>
+</header>
+
+<main>
+  <section id="v-menu">
+    <details class="party" id="party"><summary><div><b>The party</b><span id="psum"></span></div><i>Change</i></summary>
+      <div class="in">
+        <label>Menu title<input id="e-title"></label>
+        <label>Line under the title<input id="e-sub"></label>
+        <div class="g2">
+          <label>Guests<input id="e-guests" type="number" min="1" inputmode="numeric"></label>
+          <label>Drinks per guest<input id="e-per" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
+          <label>Want no alcohol, %<input id="e-af" type="number" min="0" max="100" step="5" inputmode="numeric"></label>
+        </div>
+      </div>
+    </details>
+    <h2>On the menu</h2>
+    <ul class="picks" id="picks"></ul>
+    <p class="note">Popular drinks get twice the servings of normal ones.</p>
+    <div class="card" id="card"></div>
+    <div class="g2">
+      <label>Card style<select id="e-style"><option value="night">Night garden</option><option value="hibiscus">Hibiscus</option><option value="clean">Clean white</option></select></label>
+      <label>Footer line<input id="e-foot"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="e-prices"> Show prices on the card</label>
+    <div class="row" style="margin-top:8px">
+      <button id="guests" class="pri">Share with guests</button>
+      <button id="full">Full screen</button>
+      <button id="png">Menu image</button>
+    </div>
+  </section>
+
+  <section id="v-pour" hidden>
+    <h2>Pour</h2>
+    <p class="note" style="margin-top:-6px">One glass at a time. Tap a drink.</p>
+    <div class="pour" id="pour"></div>
+  </section>
+
+  <section id="v-drinks" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Drinks</h2><button id="add" class="pri" style="flex:none">Add a drink</button></div>
+    <p class="note" style="margin-top:0">Amounts are for one serving. New ingredients and prices are added in Shopping.</p>
+    <div id="drk"></div>
+    <h3 style="margin-top:28px">Backup</h3>
+    <p class="note" style="margin-top:0">Everything is kept on this phone. Save a backup file to move it to another phone or keep it safe.</p>
+    <div class="row"><button id="bk">Save a backup</button><button id="rs">Load a backup</button><button id="reset">Start again</button></div>
+    <input type="file" id="rsf" accept=".json,application/json" hidden>
+  </section>
+
+  <section id="v-shopping" hidden>
+    <h2>Shopping</h2>
+    <div class="sum" id="sum"></div>
+    <div class="g2" style="margin-bottom:8px">
+      <label>Ice per drink, g<input id="e-ice" type="number" min="0" step="10" inputmode="numeric"></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="e-cups"> Cups, one per drink</label>
+    </div>
+    <p class="note">Tick things off as you buy them. Prices are starting estimates in Uganda shillings; type what you actually pay.</p>
+    <ul class="shop" id="shop"></ul>
+    <div class="shop"><div class="tot"><span>Total</span><span id="tot"></span></div></div>
+    <div class="row"><button id="sharelist" class="pri">Send the list</button><button id="clearticks">Clear ticks</button></div>
+    <h3 style="margin-top:28px">Add an ingredient</h3>
+    <form id="newi" class="g2">
+      <label>Name<input id="ni-name" required placeholder="Tonic water"></label>
+      <label>Measured in<select id="ni-unit"><option value="ml">ml</option><option value="g">g</option><option value="pc">pieces</option></select></label>
+      <label>Pack size<input id="ni-pack" type="number" min="0.01" step="any" required placeholder="1000" inputmode="decimal"></label>
+      <label>Pack name<input id="ni-pn" placeholder="1 L bottle"></label>
+      <label>Pack price, UGX<input id="ni-price" type="number" min="0" step="100" placeholder="5000" inputmode="numeric"></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="ni-sp"> This is alcohol</label>
+      <button class="pri">Add ingredient</button>
+    </form>
+  </section>
+
+  <section id="v-prep" hidden>
+    <h2>Bar prep</h2>
+    <p class="note" style="margin-top:-6px">Totals for the whole party. Make the jugs the evening before and keep them cold; add soda only as you pour.</p>
+    <div class="bar" id="barg"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/></svg>Menu</a>
+  <a href="#pour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l-1.5 17a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M6.5 9h11"/></svg>Pour</a>
+  <a href="#drinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Drinks</a>
+  <a href="#shopping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Shopping</a>
+  <a href="#prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M10 4v5L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V4"/></svg>Prep</a>
+</nav>
+
+<div id="guest"></div>
+
+<dialog id="dlg-guests">
+  <h2>Share with guests</h2>
+  <p class="note" style="margin-top:0">Guests scan this or open the link and see the menu on their own phone. Nothing to install, and they can't change anything. If you change the menu later, share again.</p>
+  <div id="qr"></div>
+  <p class="link" id="glink"></p>
+  <div class="row"><button id="gshare" class="pri">Send the link</button><button id="gcopy">Copy link</button><button id="gqr">Save QR for printing</button><button id="gclose">Close</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+const SEED={"v":2,"ts":0,"event":{"title":"End of year party","sub":"Tonight's cocktails","foot":"Every drink can be made without alcohol. Just ask.","guests":40,"per":3,"af":30,"style":"night","prices":false,"ice":150,"cups":true},"items":[{"id":"waragi","name":"Uganda Waragi","unit":"ml","pack":750,"pn":"750 ml bottle","price":28000,"sp":true},{"id":"rum","name":"White rum","unit":"ml","pack":750,"pn":"750 ml bottle","price":45000,"sp":true},{"id":"passion","name":"Passion fruits","unit":"pc","pack":10,"pn":"heap of 10","price":3000},{"id":"lime","name":"Limes","unit":"pc","pack":10,"pn":"heap of 10","price":2000},{"id":"sugar","name":"Sugar","unit":"g","pack":1000,"pn":"1 kg bag","price":5000},{"id":"soda","name":"Soda water or Sprite","unit":"ml","pack":2000,"pn":"2 L bottle","price":6000},{"id":"stoney","name":"Stoney Tangawizi","unit":"ml","pack":2000,"pn":"2 L bottle","price":6500},{"id":"hibiscus","name":"Dried hibiscus flowers","unit":"g","pack":100,"pn":"100 g pack","price":3000},{"id":"ginger","name":"Fresh ginger","unit":"g","pack":250,"pn":"250 g","price":2000},{"id":"pineapple","name":"Pineapples","unit":"pc","pack":1,"pn":"each","price":5000},{"id":"lemongrass","name":"Lemongrass","unit":"pc","pack":10,"pn":"bunch of 10 stalks","price":1000},{"id":"mint","name":"Mint leaves","unit":"pc","pack":40,"pn":"bunch, about 40 leaves","price":1000},{"id":"watermelon","name":"Watermelons","unit":"pc","pack":1,"pn":"each","price":8000},{"id":"honey","name":"Honey","unit":"g","pack":500,"pn":"500 g jar","price":12000},{"id":"ice","name":"Ice","unit":"g","pack":5000,"pn":"5 kg bag","price":10000},{"id":"cups","name":"Disposable cups","unit":"pc","pack":50,"pn":"pack of 50","price":8000}],"drinks":[{"id":"d1","name":"Passion fruit fizz","desc":"Fresh passion fruit, lime and Uganda Waragi, topped with soda.","on":true,"w":2,"mock":true,"af":false,"price":"","method":"Base the night before: scoop the passion fruit pulp, press it through a sieve, add the lime juice, the sugar dissolved in an equal amount of warm water, and about 60 ml cold water per serving. Chill.\nTo serve: ice, 45 ml Waragi, 120 ml base, top with soda, mint leaf. Without alcohol: skip the Waragi and add more soda.","ing":[{"i":"waragi","q":45},{"i":"passion","q":1.5},{"i":"lime","q":0.5},{"i":"sugar","q":10},{"i":"soda","q":60},{"i":"mint","q":1}]},{"id":"d2","name":"Hibiscus ginger punch","desc":"Chilled hibiscus tea with ginger, lime and a splash of Waragi.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"Simmer the hibiscus and sliced ginger in water (about 130 ml per serving) for 10 minutes, steep 20 minutes more, strain. Stir in the sugar and lime juice, chill. A cinnamon stick in the jug is a nice touch.\nTo serve: ice, 45 ml Waragi, fill with punch. Without alcohol: punch alone.","ing":[{"i":"waragi","q":45},{"i":"hibiscus","q":2},{"i":"ginger","q":4},{"i":"sugar","q":13},{"i":"lime","q":0.2}]},{"id":"d3","name":"Pineapple lemongrass cooler","desc":"Fresh pineapple and lemongrass syrup with white rum.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"Blend the pineapples with a little water and strain. For the syrup, simmer bruised lemongrass with the sugar and an equal amount of water for 10 minutes, cool and strain. Mix juice, syrup and lime juice.\nTo serve: ice, 45 ml rum, 120 ml cooler. Without alcohol: cooler alone, topped with a little soda if you like.","ing":[{"i":"rum","q":45},{"i":"pineapple","q":0.2},{"i":"lemongrass","q":0.4},{"i":"sugar","q":13},{"i":"lime","q":0.2}]},{"id":"d4","name":"Kampala mule","desc":"Waragi, lime and fiery Stoney Tangawizi over ice.","on":true,"w":2,"mock":true,"af":false,"price":"","method":"No prep. Ice, 45 ml Waragi, a squeeze of lime, top with Stoney, lime wedge and a mint leaf. Without alcohol: Stoney, lime and mint.","ing":[{"i":"waragi","q":45},{"i":"stoney","q":150},{"i":"lime","q":0.3},{"i":"mint","q":1}]},{"id":"d5","name":"Waragi dawa","desc":"Lime and honey muddled with Waragi. Stir before you sip.","on":false,"w":1,"mock":false,"af":false,"price":"","method":"Made one at a time. Cut a lime into wedges, drop them in the glass with a teaspoon of sugar and a spoon of honey, press with a muddler, add crushed ice and 50 ml Waragi. Serve with the honey stick or a spoon for stirring.","ing":[{"i":"waragi","q":50},{"i":"lime","q":1},{"i":"honey","q":10},{"i":"sugar","q":5}]},{"id":"d6","name":"Watermelon mint cooler","desc":"Blended watermelon, mint and lime, topped with soda. No alcohol.","on":false,"w":1,"mock":false,"af":true,"price":"","method":"Blend the watermelon flesh with the mint and lime juice, strain, sweeten with the sugar dissolved in a little warm water. Chill.\nTo serve: ice, 150 ml cooler, top with soda.","ing":[{"i":"watermelon","q":0.08},{"i":"lime","q":0.3},{"i":"mint","q":3},{"i":"sugar","q":5},{"i":"soda","q":50}]}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LK='bar.data',TK='bar.ticks';
+const ugx=n=>'UGX '+Math.round(n).toLocaleString('en-US');
+let toastT;function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms||3500)}
+function fq(q,u){
+  if(u==='ml')return q>=1000?(q/1000).toFixed(q>=10000?0:1)+' L':Math.round(q)+' ml';
+  if(u==='g')return q>=1000?(q/1000).toFixed(q>=10000?0:1)+' kg':Math.round(q)+' g';
+  const c=Math.ceil(q-1e-9);return c+(c===1?' piece':' pieces');
+}
+const unitTxt=u=>u==='pc'?'pcs':u;
+/* one-glass amounts read better as fractions: ¼ lime, 1½ passion fruits */
+function fqOne(q,u,name){
+  if(u!=='pc')return Math.round(q*10)/10+' '+u;
+  const w=Math.floor(q+1e-9),f=q-w,fr=[[0,''],[0.2,'⅕'],[0.25,'¼'],[0.33,'⅓'],[0.5,'½'],[0.67,'⅔'],[0.75,'¾'],[1,'']];
+  let best=fr[0],bd=9;for(const x of fr){const d=Math.abs(f-x[0]);if(d<bd){bd=d;best=x}}
+  const whole=best[0]===1?w+1:w;return (whole?whole:'')+best[1]||String(Math.round(q*10)/10);
+}
+
+/* ---------- guest view: the menu travels inside the link ---------- */
+const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function packMenu(m){const raw=new TextEncoder().encode(JSON.stringify(m));
+  if(window.CompressionStream){try{const z=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'z'+b64u.enc(z)}catch(e){}}
+  return 'j'+b64u.enc(raw)}
+async function unpackMenu(s){const k=s[0],b=b64u.dec(s.slice(1));
+  const txt=k==='z'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);return JSON.parse(txt)}
+function cardHTML(m){
+  return '<p class="ct">'+esc(m.t)+'</p>'+(m.s?'<p class="cs">'+esc(m.s)+'</p>':'')+'<div class="rule"></div><ul>'+
+    (m.d.length?m.d.map(([n,d,p,f])=>'<li><div class="n"><span>'+esc(n)+'</span>'+(p?'<i>'+esc(p)+'</i>':'')+'</div>'+(d?'<p class="d">'+esc(d)+'</p>':'')+(f===2?'<div class="t">Alcohol free</div>':f===1?'<div class="t">Also without alcohol</div>':'')+'</li>').join(''):'<li><p class="d">Tick some drinks to put them on the menu.</p></li>')+
+    '</ul>'+(m.f?'<p class="cf">'+esc(m.f)+'</p>':'');
+}
+const gm=location.hash.match(/^#g=([zj][\w-]+)$/);
+if(gm){
+  document.body.classList.add('guest');
+  unpackMenu(gm[1]).then(m=>{document.title=m.t||'Menu';$('guest').innerHTML='<div class="card '+esc(m.st||'night')+'">'+cardHTML(m)+'</div>';
+    document.querySelector('meta[name=theme-color]').content=({night:'#12332b',hibiscus:'#7d1238',clean:'#ffffff'})[m.st]||'#12332b'})
+  .catch(()=>{$('guest').innerHTML='<div class="card"><p class="ct">Menu</p><p class="cs">This link is incomplete. Ask the bar to share it again.</p></div>'});
+}
+
+/* ---------- the bartender's app ---------- */
+let S,hist=[],openD=new Set(),openP=new Set(),noAlc={},ticks={};
+try{S=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+if(!S||!Array.isArray(S.drinks))S=JSON.parse(JSON.stringify(SEED));
+try{ticks=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
+const item=id=>S.items.find(x=>x.id===id);
+function persist(){S.ts=Date.now();try{localStorage.setItem(LK,JSON.stringify(S));$('st').textContent='Saved on this phone'}catch(e){$('st').textContent='Not saved: phone storage is full'}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();$('undo').disabled=false}
+function changed(){persist();render()}
+function edit(fn){snap();fn();changed()}
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$('undo').disabled=!hist.length;changed();fillEvent()};
+
+function plan(){
+  const E=S.event,on=S.drinks.filter(d=>d.on),W=on.reduce((a,d)=>a+(+d.w||1),0)||1;
+  const total=Math.max(0,Math.round((+E.guests||0)*(+E.per||0))),af=Math.min(1,Math.max(0,(+E.af||0)/100));
+  const tot={},per=[];
+  for(const d of on){
+    const serv=Math.round(total*(+d.w||1)/W),na=d.af?serv:(d.mock?Math.round(serv*af):0);
+    const need=[];
+    for(const g of d.ing){const it=item(g.i);if(!it)continue;
+      const q=(+g.q||0)*(it.sp?serv-na:serv);if(q<=0)continue;
+      need.push({it,q});tot[it.id]=(tot[it.id]||0)+q}
+    per.push({d,serv,noAlc:na,need});
+  }
+  if(+E.ice>0)tot.ice=(tot.ice||0)+total*(+E.ice);
+  if(E.cups)tot.cups=(tot.cups||0)+total;
+  const rows=Object.entries(tot).map(([id,q])=>{const it=item(id);if(!it)return null;const packs=Math.ceil(q/(+it.pack||1)-1e-9);return{it,q,packs,cost:packs*(+it.price||0)}}).filter(Boolean)
+    .sort((a,b)=>(b.it.sp?1:0)-(a.it.sp?1:0)||b.cost-a.cost);
+  return{total,per,rows,cost:rows.reduce((a,r)=>a+r.cost,0),on};
+}
+function menuData(){const E=S.event;return{t:E.title,s:E.sub,f:E.foot,st:E.style||'night',d:S.drinks.filter(d=>d.on).map(d=>[d.name,d.desc,E.prices&&d.price?d.price:'',d.af?2:d.mock?1:0])}}
+
+function render(){
+  const P=plan(),E=S.event;
+  $('ht').textContent='Cocktail bar';
+  $('psum').textContent=(E.title||'Party')+' · '+(+E.guests||0)+' guests · '+(+E.per||0)+' drinks each';
+  const spirit=P.rows.filter(r=>r.it.sp).reduce((a,r)=>a+r.packs,0);
+  $('sum').innerHTML=[['Drinks to serve',P.total.toLocaleString('en-US')],['Bottles of spirit',spirit],['Estimated cost',ugx(P.cost)],['Per guest',ugx(P.cost/Math.max(1,+E.guests||1))]].map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('');
+  renderPicks(P);const c=$('card');c.className='card '+(E.style||'night');c.innerHTML=cardHTML(menuData());
+  renderPour(P);renderDrinks();renderShop(P);renderPrep(P);
+}
+const wTxt={1:'Normal',2:'Popular',0.5:'Less popular'};
+function renderPicks(P){
+  const sv={};P.per.forEach(p=>sv[p.d.id]=p.serv);
+  $('picks').innerHTML=S.drinks.map(d=>'<li><input type="checkbox" data-on="'+esc(d.id)+'"'+(d.on?' checked':'')+' aria-label="Put '+esc(d.name)+' on the menu"><div><b>'+esc(d.name)+'</b><span>'+(d.on?'About '+(sv[d.id]||0)+' servings':'Not on the menu')+(d.af?', no alcohol':'')+'</span></div><select data-w="'+esc(d.id)+'" aria-label="Popularity of '+esc(d.name)+'"'+(d.on?'':' disabled')+'>'+[0.5,1,2].map(w=>'<option value="'+w+'"'+(+d.w===w?' selected':'')+'>'+wTxt[w]+'</option>').join('')+'</select></li>').join('');
+}
+function renderPour(){
+  const on=S.drinks.filter(d=>d.on);
+  $('pour').innerHTML=on.length?on.map(d=>{
+    const na=d.af||!!noAlc[d.id],canNA=d.mock&&!d.af;
+    const lines=d.ing.map(g=>{const it=item(g.i);if(!it||!(+g.q>0))return'';if(na&&it.sp)return'';return '<li><span>'+esc(it.name)+'</span><b>'+esc(fqOne(+g.q,it.unit))+'</b></li>'}).join('');
+    const serve=(d.method||'').split('\n').find(l=>/^to serve/i.test(l))||'',rest=(d.method||'').replace(serve,'').trim();
+    return '<div class="pc'+(openP.has(d.id)?' open':'')+'" data-p="'+esc(d.id)+'"><button data-po aria-expanded="'+openP.has(d.id)+'"><b>'+esc(d.name)+'</b><span>'+(d.af?'No alcohol':na?'Without alcohol':'')+'</span></button><div class="pb">'+
+      (canNA?'<div class="sw"><button data-na="0" aria-pressed="'+!na+'">With alcohol</button><button data-na="1" aria-pressed="'+na+'">Without</button></div>':'')+
+      '<ul>'+lines+'</ul>'+(serve?'<p><b>'+esc(serve)+'</b></p>':'')+(rest?'<p class="note" style="font-size:15px">'+esc(rest)+'</p>':'')+'</div></div>'}).join(''):'<p class="note">Tick some drinks on the Menu tab first.</p>';
+}
+$('pour').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;const id=c.dataset.p;
+  if(e.target.closest('[data-po]')){openP.has(id)?openP.delete(id):openP.add(id);renderPour();return}
+  const n=e.target.closest('[data-na]');if(n){noAlc[id]=n.dataset.na==='1';renderPour()}});
+function renderDrinks(){
+  $('drk').innerHTML=S.drinks.map(d=>{
+    const opts=S.items.map(it=>'<option value="'+esc(it.id)+'">'+esc(it.name)+'</option>').join('');
+    return '<details class="drk" data-d="'+esc(d.id)+'"'+(openD.has(d.id)?' open':'')+'><summary><div><b>'+esc(d.name||'New drink')+'</b><span>'+esc(d.desc||'No menu line yet')+'</span></div><em class="'+(d.on?'on':'')+'">'+(d.on?'On the menu':'Off')+'</em></summary><div class="ed">'+
+    '<label>Name<input data-f="name" value="'+esc(d.name)+'"></label><label>Menu line<input data-f="desc" value="'+esc(d.desc)+'"></label><label>Price on the card, optional<input data-f="price" value="'+esc(d.price)+'" placeholder="UGX 10,000"></label>'+
+    '<div><label class="chk"><input type="checkbox" data-f="on"'+(d.on?' checked':'')+'> On the menu</label><label class="chk"><input type="checkbox" data-f="mock"'+(d.mock?' checked':'')+(d.af?' disabled':'')+'> Can be made without alcohol</label><label class="chk"><input type="checkbox" data-f="af"'+(d.af?' checked':'')+'> Never has alcohol</label></div>'+
+    '<div><h3>Ingredients for one serving</h3>'+d.ing.map((g,k)=>{const it=item(g.i);return '<div class="ing"><select data-ii="'+k+'" aria-label="Ingredient">'+opts.replace('value="'+esc(g.i)+'"','value="'+esc(g.i)+'" selected')+'</select><input type="number" step="any" min="0" inputmode="decimal" data-iq="'+k+'" value="'+esc(g.q)+'" aria-label="Amount"><span>'+esc(unitTxt(it?.unit||''))+'</span><button data-ix="'+k+'" aria-label="Remove ingredient">×</button></div>'}).join('')+
+    '<button data-ia>Add ingredient</button></div>'+
+    '<label>How to make it<textarea data-f="method">'+esc(d.method)+'</textarea></label>'+
+    '<div class="row"><button data-dup>Duplicate</button><button data-del>Delete drink</button></div></div></details>'}).join('');
+}
+function renderShop(P){
+  $('shop').innerHTML=P.rows.length?P.rows.map(r=>{const k=r.it.id,got=!!ticks[k];return '<li class="'+(got?'got':'')+'"><input type="checkbox" data-tk="'+esc(k)+'"'+(got?' checked':'')+' aria-label="Bought '+esc(r.it.name)+'"><b>'+esc(r.it.name)+'</b><span class="c">'+esc(ugx(r.cost))+'</span><span class="q">'+r.packs+' × '+esc(r.it.pn)+' · need '+esc(fq(r.q,r.it.unit))+'</span><input class="pp" type="number" min="0" step="100" inputmode="numeric" data-pp="'+esc(k)+'" value="'+esc(r.it.price)+'" aria-label="Pack price for '+esc(r.it.name)+', UGX"></li>'}).join(''):'<li><span></span><span class="note">Put some drinks on the menu to see what to buy.</span></li>';
+  $('tot').textContent=ugx(P.cost);
+}
+function renderPrep(P){
+  $('barg').innerHTML=P.per.length?P.per.map(p=>'<article><h3>'+esc(p.d.name)+'</h3><div class="big">'+p.serv+'</div><div class="note">servings'+(p.noAlc&&!p.d.af?', about '+p.noAlc+' of them without alcohol':'')+'</div><ul style="margin-top:12px">'+p.need.map(n=>'<li><span>'+esc(n.it.name)+'</span><span>'+esc(fq(n.q,n.it.unit))+'</span></li>').join('')+'</ul>'+(p.d.method?'<p>'+esc(p.d.method)+'</p>':'')+'</article>').join(''):'<p class="note">Put some drinks on the menu first.</p>';
+}
+
+/* ---------- party fields ---------- */
+const EF={title:'e-title',sub:'e-sub',guests:'e-guests',per:'e-per',af:'e-af',style:'e-style',foot:'e-foot',ice:'e-ice'};
+function fillEvent(){for(const[k,id]of Object.entries(EF))$(id).value=S.event[k]??'';$('e-prices').checked=!!S.event.prices;$('e-cups').checked=!!S.event.cups}
+for(const[k,id]of Object.entries(EF)){
+  let before=null;
+  $(id).addEventListener('focus',()=>{before=JSON.stringify(S)});
+  $(id).addEventListener('input',()=>{const el=$(id);S.event[k]=el.type==='number'?(el.value===''?'':+el.value):el.value;changed()});
+  $(id).addEventListener('change',()=>{if(before&&before!==JSON.stringify(S)){hist.push(before);$('undo').disabled=false}before=JSON.stringify(S)});
+}
+$('e-prices').onchange=e=>edit(()=>S.event.prices=e.target.checked);
+$('e-cups').onchange=e=>edit(()=>S.event.cups=e.target.checked);
+$('picks').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.on)edit(()=>S.drinks.find(d=>d.id===t.dataset.on).on=t.checked);
+  if(t.dataset.w)edit(()=>S.drinks.find(d=>d.id===t.dataset.w).w=+t.value)});
+
+/* ---------- drinks editor ---------- */
+const dOf=el=>S.drinks.find(d=>d.id===el.closest('[data-d]')?.dataset.d);
+$('drk').addEventListener('toggle',e=>{const id=e.target.dataset?.d;if(!id)return;e.target.open?openD.add(id):openD.delete(id)},true);
+let dTyping=null;
+$('drk').addEventListener('focusin',e=>{if(e.target.matches('input:not([type=checkbox]),textarea'))dTyping=JSON.stringify(S)});
+$('drk').addEventListener('input',e=>{
+  const t=e.target,d=dOf(t);if(!d)return;
+  if(t.dataset.f&&t.type!=='checkbox'){d[t.dataset.f]=t.value;persist();
+    const sm=t.closest('details').querySelector('summary');if(t.dataset.f==='name')sm.querySelector('b').textContent=t.value||'New drink';if(t.dataset.f==='desc')sm.querySelector('span').textContent=t.value||'No menu line yet'}
+  if(t.dataset.iq!=null){d.ing[+t.dataset.iq].q=t.value===''?0:+t.value;persist()}
+});
+$('drk').addEventListener('change',e=>{
+  const t=e.target,d=dOf(t);if(!d)return;
+  if(t.type==='checkbox'){edit(()=>{d[t.dataset.f]=t.checked;if(t.dataset.f==='af'&&t.checked)d.mock=false});return}
+  if(t.dataset.ii!=null){edit(()=>d.ing[+t.dataset.ii].i=t.value);return}
+  if(dTyping&&dTyping!==JSON.stringify(S)){hist.push(dTyping);$('undo').disabled=false;const P=plan();renderPicks(P);const c=$('card');c.innerHTML=cardHTML(menuData());renderPour();renderShop(P);renderPrep(P)}
+  dTyping=JSON.stringify(S);
+});
+$('drk').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=dOf(b);if(!d)return;
+  if(b.dataset.ix!=null)edit(()=>d.ing.splice(+b.dataset.ix,1));
+  else if(b.hasAttribute('data-ia'))edit(()=>d.ing.push({i:S.items[0].id,q:0}));
+  else if(b.hasAttribute('data-dup')){const n=JSON.parse(JSON.stringify(d));n.id='d'+Date.now();n.name=d.name+' copy';n.on=false;openD.add(n.id);edit(()=>S.drinks.splice(S.drinks.indexOf(d)+1,0,n))}
+  else if(b.hasAttribute('data-del')){edit(()=>S.drinks.splice(S.drinks.indexOf(d),1));toast('Drink deleted. Undo brings it back.')}
+});
+$('add').onclick=()=>{const id='d'+Date.now();openD.add(id);edit(()=>S.drinks.push({id,name:'New drink',desc:'',on:true,w:1,mock:true,af:false,price:'',method:'',ing:[{i:S.items[0].id,q:45}]}));requestAnimationFrame(()=>{const el=document.querySelector('[data-d="'+id+'"] input');el?.focus();el?.select()})};
+
+/* ---------- shopping ---------- */
+$('shop').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.tk){ticks[t.dataset.tk]=t.checked;try{localStorage.setItem(TK,JSON.stringify(ticks))}catch(x){}t.closest('li').classList.toggle('got',t.checked);return}
+  if(t.dataset.pp)edit(()=>item(t.dataset.pp).price=+t.value||0)});
+$('clearticks').onclick=()=>{ticks={};try{localStorage.setItem(TK,'{}')}catch(x){}renderShop(plan())};
+$('newi').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('ni-name').value.trim();const pack=+$('ni-pack').value;if(!name||!(pack>0))return;
+  edit(()=>S.items.push({id:'i'+Date.now(),name,unit:$('ni-unit').value,pack,pn:$('ni-pn').value.trim()||String(pack)+' '+$('ni-unit').value,price:+$('ni-price').value||0,sp:$('ni-sp').checked}));
+  e.target.reset();toast(name+' added. Pick it in any drink’s ingredients.')});
+
+/* ---------- sharing: WhatsApp and friends through the phone's share sheet ---------- */
+async function shareOut({title,text,url,file}){
+  try{
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title,files:[file],text});return true}
+    if(!file&&navigator.share){await navigator.share({title,text,url});return true}
+  }catch(e){if(e.name==='AbortError')return true}
+  return false;
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copy was blocked. Long-press the text and copy it.')}}
+function shopText(){const P=plan();return 'Shopping list: '+S.event.title+'\n'+P.rows.map(r=>(ticks[r.it.id]?'✓ ':'- ')+r.it.name+': '+r.packs+' × '+r.it.pn+' ('+ugx(r.cost)+')').join('\n')+'\nTotal: '+ugx(P.cost)}
+$('sharelist').onclick=async()=>{if(!await shareOut({title:'Shopping list',text:shopText()}))copy(shopText(),'Shopping list copied. Paste it into WhatsApp.')};
+
+/* menu image, A5 portrait, for printing or sending */
+async function menuPNG(){
+  const E=S.event,on=S.drinks.filter(d=>d.on);
+  const th={night:['#12332b','#f3efe6','#f2d54b','#f49ac1'],hibiscus:['#7d1238','#fff1f5','#ffd166','#ffc2d6'],clean:['#ffffff','#1b1b1b','#b0154f','#5b6b67']}[E.style||'night'];
+  try{await Promise.all(['72px "DM Serif Display"','30px Outfit','500 30px Outfit'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle=th[0];x.fillRect(0,0,W,H);
+  const wrap=(t,max)=>{const w=String(t).split(/\s+/),L=[];let l='';for(const s of w){const n=l?l+' '+s:s;if(x.measureText(n).width>max&&l){L.push(l);l=s}else l=n}if(l)L.push(l);return L};
+  const M=130,CW=W-2*M;let y=230;
+  x.textAlign='center';x.fillStyle=th[1];x.font='92px "DM Serif Display", Georgia, serif';
+  for(const l of wrap(E.title,CW)){x.fillText(l,W/2,y);y+=100}
+  if(E.sub){x.fillStyle=th[2];x.font='34px Outfit, sans-serif';x.fillText(E.sub,W/2,y);y+=30}
+  y+=40;x.fillStyle=th[2];x.fillRect(W/2-60,y,120,4);y+=60;
+  const blocks=on.map(d=>{x.font='30px Outfit, sans-serif';const dl=d.desc?wrap(d.desc,CW):[];return{d,dl,h:62+dl.length*42+((d.af||d.mock)?40:0)}});
+  const avail=H-y-(E.foot?190:110),need=blocks.reduce((a,b)=>a+b.h,0),gap=blocks.length>1?Math.max(24,Math.min(70,(avail-need)/(blocks.length-1))):0;
+  y+=Math.max(0,(avail-need-gap*(blocks.length-1))/2);x.textAlign='left';
+  for(const b of blocks){
+    x.fillStyle=th[1];x.font='54px "DM Serif Display", Georgia, serif';x.fillText(b.d.name,M,y+46);
+    if(E.prices&&b.d.price){x.textAlign='right';x.fillStyle=th[2];x.font='500 34px Outfit, sans-serif';x.fillText(b.d.price,W-M,y+44);x.textAlign='left'}
+    let yy=y+92;x.fillStyle=th[1];x.globalAlpha=.9;x.font='30px Outfit, sans-serif';for(const l of b.dl){x.fillText(l,M,yy);yy+=42}x.globalAlpha=1;
+    if(b.d.af||b.d.mock){x.fillStyle=th[3];x.font='26px Outfit, sans-serif';x.fillText(b.d.af?'Alcohol free':'Also without alcohol',M,yy+4)}
+    y+=b.h+gap;
+  }
+  if(E.foot){x.textAlign='center';x.fillStyle=th[1];x.globalAlpha=.85;x.font='28px Outfit, sans-serif';let fy=H-120;for(const l of wrap(E.foot,CW)){x.fillText(l,W/2,fy);fy+=38}x.globalAlpha=1}
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+const fname=s=>String(s||'menu').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'menu';
+$('png').onclick=async()=>{const b=await menuPNG();if(!b)return;const f=new File([b],fname(S.event.title)+' menu.png',{type:'image/png'});if(!await shareOut({title:S.event.title,file:f}))download(f.name,b)};
+$('full').onclick=async()=>{try{await $('card').requestFullscreen()}catch(e){toast('This phone does not allow full screen here. Use Share with guests instead.')}};
+
+/* share with guests: link + QR */
+let gUrl='';
+$('guests').onclick=async()=>{
+  const code=await packMenu(menuData());gUrl=location.origin+location.pathname+'#g='+code;
+  $('glink').textContent=gUrl;$('qr').innerHTML='';
+  try{const q=qrcode(0,'L');q.addData(gUrl);q.make();const n=q.getModuleCount(),cell=Math.max(4,Math.floor(600/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*cell;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*cell,(r+4)*cell,cell,cell);$('qr').appendChild(cv)}
+  catch(e){$('qr').innerHTML='<p class="note" style="color:#333">Could not make the QR code. Send the link instead.</p>'}
+  $('dlg-guests').showModal();
+};
+$('gshare').onclick=async()=>{if(!await shareOut({title:S.event.title,text:'Tonight\'s cocktail menu',url:gUrl}))copy(gUrl,'Link copied.')};
+$('gcopy').onclick=()=>copy(gUrl,'Link copied.');
+$('gclose').onclick=()=>$('dlg-guests').close();
+$('dlg-guests').addEventListener('click',e=>{if(e.target===$('dlg-guests'))$('dlg-guests').close()});
+$('gqr').onclick=async()=>{
+  const src=$('qr').querySelector('canvas')||$('qr').querySelector('img');if(!src){toast('No QR code yet.');return}
+  const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#12332b';x.textAlign='center';
+  try{await document.fonts.load('80px "DM Serif Display"')}catch(e){}
+  x.font='88px "DM Serif Display", Georgia, serif';x.fillText(S.event.title||'Cocktail menu',W/2,260);
+  x.font='40px Outfit, sans-serif';x.fillStyle='#b0154f';x.fillText('Scan for tonight\'s cocktail menu',W/2,340);
+  x.imageSmoothingEnabled=false;x.drawImage(src,220,430,800,800);
+  x.fillStyle='#5b6b67';x.font='32px Outfit, sans-serif';x.fillText('Open your phone camera and point it at the code',W/2,1330);
+  const b=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([b],'menu QR.png',{type:'image/png'});
+  if(!await shareOut({title:'Menu QR',file:f}))download(f.name,b);
+};
+
+/* ---------- backup ---------- */
+$('bk').onclick=async()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),f=new File([b],'cocktail bar backup.json',{type:'application/json'});if(!await shareOut({title:'Cocktail bar backup',file:f}))download(f.name,b)};
+$('rs').onclick=()=>{$('rsf').value='';$('rsf').click()};
+$('rsf').onchange=async()=>{const f=$('rsf').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.drinks)||!Array.isArray(d.items)||!d.event)throw 0;edit(()=>{S=d});fillEvent();toast('Backup loaded. Undo goes back.')}catch(e){toast('That file is not a cocktail bar backup.')}};
+$('reset').onclick=()=>{if(!confirm('Start again with the six sample drinks? Your changes go (Undo can bring them back while the app is open).'))return;edit(()=>{S=JSON.parse(JSON.stringify(SEED))});fillEvent()};
+
+/* ---------- tabs ---------- */
+const V=['menu','pour','drinks','shopping','prep'];
+function route(){
+  if(document.body.classList.contains('guest'))return;
+  const h=location.hash.slice(1),v=V.includes(h)?h:'menu';
+  for(const n of V)$('v-'+n).hidden=n!==v;
+  for(const a of document.querySelectorAll('nav.tabs a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  scrollTo(0,0);
+}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));route()});
+addEventListener('hashchange',route);
+
+if(!gm){fillEvent();render();route();$('st').textContent='Saved on this phone';if(!localStorage.getItem(LK))persist()}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
