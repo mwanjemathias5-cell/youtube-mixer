@@ -418,7 +418,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
-  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</div>
+  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). A song link pasted on its own goes to the top of Up next and plays next; a playlist link goes to the end. History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</div>
   <div class="ltabs" role="tablist"><button class="ltab" data-tab="q" aria-selected="true">Up next</button><button class="ltab" data-tab="h" aria-selected="false">History</button><button class="ltab" data-tab="s" aria-selected="false">Search YouTube</button></div>
   <div id="pq"><table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
   <div id="ph" hidden><table><tbody id="hbody"></tbody></table></div>
@@ -543,12 +543,19 @@ function parse(text){
   return{vids,lists};
 }
 function addIds(ids){for(const id of ids)queue.push({id,title:''});save();renderQ();fetchTitles();preload();return ids.length}
+/* songs pasted on their own jump the queue and play next; playlists still go to the end */
+function addNext(ids){
+  ids=[...new Set(ids)];if(!ids.length)return 0;
+  const had=queue.length>0,old=Object.fromEntries(queue.map(q=>[q.id,q]));
+  queue=queue.filter(q=>!ids.includes(q.id));queue.unshift(...ids.map(id=>old[id]||{id,title:''}));
+  save();renderQ();fetchTitles();had?restage():preload();return ids.length}
 $('addf').addEventListener('submit',async e=>{
   e.preventDefault();const{vids,lists}=parse($('links').value);
   if(!vids.length&&!lists.length){toast('No YouTube links found. Use Share, then Copy link, and paste it here.');return}
-  $('links').value='';let n=addIds(vids);
+  $('links').value='';const had=queue.length>0,n0=addNext(vids);let n=0;
   for(const l of lists){const ids=await loadPlaylist(l);if(ids.length)n+=addIds(ids);else toast('Could not read that playlist. It may be private.')}
-  if(n)toast(n+(n===1?' song':' songs')+' added.');
+  if(n0&&had)toast((n0===1?'That song plays next':'Those '+n0+' songs play next')+(n?', and '+n+' playlist songs went to the end of Up next.':'.'));
+  else if(n0+n)toast((n0+n)+(n0+n===1?' song':' songs')+' added.');
 });
 $('links').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('addf').requestSubmit()}});
 $('clear').onclick=()=>{if(!queue.length)return;queue=[];save();renderQ();toast('Library cleared.')};
@@ -1379,7 +1386,7 @@ function addSong(item,where){
   queue.push(it);save();renderQ();preload();lookup(it);toast('Added to Up next.');
 }
 function songRow(it,i,sub,kind){const pt=parseTitle(it.title),b=bpmDb[it.id];
-  return '<tr data-'+kind+'="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(it.id)+'"></td><td class="tt"><b>'+esc(pt.song||it.title||'YouTube video')+'</b><small>'+esc([...new Set([pt.artist||it.channel,...String(sub||'').split(' · ')].filter(Boolean))].join(' · '))+'</small></td><td class="bp mono">'+(b?esc(bpmTxt(it.id)):'')+'</td><td class="sa"></td><td class="ac"><button class="la" data-w="A">Deck A</button><button class="lb" data-w="B">Deck B</button><button data-w="next">Play next</button><button data-w="add">Add</button></td></tr>'}
+  return '<tr data-'+kind+'="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(it.id)+'"></td><td class="tt"><b>'+esc(pt.song||it.title||'YouTube video')+'</b><small>'+esc([...new Set([pt.artist||it.channel,...String(sub||'').split(' · ')].filter(Boolean))].join(' · '))+'</small></td><td class="bp mono">'+(b?esc(bpmTxt(it.id)):'')+'</td><td class="sa"></td><td class="ac"><button class="la" data-w="A">Deck A</button><button class="lb" data-w="B">Deck B</button><button data-w="next">Play next</button><button data-w="add">Add to end</button></td></tr>'}
 function renderHist(){
   const seen=new Set(),rows=hist.filter(h=>h&&h.id&&!seen.has(h.id)&&seen.add(h.id)).slice(0,100);
   $('hbody').innerHTML=rows.length?rows.map((h,i)=>songRow(h,i,ago(h.t),'h')).join(''):'<tr class="empty"><td colspan="6">Songs you have played will appear here, newest first.</td></tr>';
