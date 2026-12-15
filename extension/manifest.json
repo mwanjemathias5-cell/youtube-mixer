@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DJ Desh Booster",
-  "version": "1.4.0",
-  "description": "Headphone cue, low/mid/high, BPM detection and the AI DJ (with your own Claude API key, kept only in this extension) for the DJ Desh YouTube mixer.",
+  "version": "1.5.0",
+  "description": "Headphone cue and earbud preview, low/mid/high, BPM detection, YouTube search with a will-it-play check, and the AI DJ (with your own Claude API key, kept only in this extension) for the DJ Desh YouTube mixer.",
   "content_scripts": [
     {
       "matches": [

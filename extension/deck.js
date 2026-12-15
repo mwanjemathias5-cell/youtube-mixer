@@ -136,7 +136,7 @@
     if (m.cmd === 'bpm') { send({ type: 'bpm-start', id: m.id }); const r = await measure(m.seconds || 14); send(Object.assign({ type: 'bpm', id: m.id }, r)); }
     if (m.cmd === 'fx') { const e = await ensure(); if (!e && hp) { const t = ctx.currentTime, f = Math.max(10, Math.min(8000, +m.hp || 10)), r = Math.max(0.01, +m.ramp || 0.05); hp.frequency.cancelScheduledValues(t); hp.frequency.setValueAtTime(hp.frequency.value, t); hp.frequency.exponentialRampToValueAtTime(f, t + r); } send({ type: 'fx', err: e }); }
     if (m.cmd === 'echo') { const e = await ensure(); if (!e && esend) { const t = ctx.currentTime; if (m.time) dly.delayTime.setValueAtTime(Math.max(0.05, Math.min(1.5, +m.time)), t); fbk.gain.setValueAtTime(Math.max(0, Math.min(0.85, +m.fb || 0.5)), t); esend.gain.setTargetAtTime(m.on ? 1 : 0, t, 0.02); } send({ type: 'echo', err: e }); }
-    if (m.cmd === 'ping') send({ type: 'hello', version: '1.4.0', on: !!src });
+    if (m.cmd === 'ping') send({ type: 'hello', version: '1.5.0', on: !!src });
   });
-  send({ type: 'hello', version: '1.4.0', on: false });
+  send({ type: 'hello', version: '1.5.0', on: false });
 })();

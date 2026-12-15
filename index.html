@@ -245,7 +245,11 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .snote{padding:0 14px;font-size:12px;color:var(--mute)}
 .recent{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.recent:empty{display:none}.recent button{height:28px;padding:0 10px;border-radius:14px;background:var(--pan2);border:1px solid var(--line);font-size:12px;color:var(--mute)}.recent button:hover{color:var(--ink)}
 .bdg{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.02em;vertical-align:1px;background:#2e2e33;color:var(--mute)}.bdg.q{background:#163a2d;color:var(--go)}.bdg.p{background:#3a2a10;color:var(--gold)}.bdg.x{background:#3d1616;color:#ff7a7a}
-tr.blk td.tt,tr.blk td.im{opacity:.45}
+tr.blk td.tt b,tr.blk td.tt small,tr.blk td.im{opacity:.45}
+.pv{display:flex;gap:12px;align-items:center;margin:8px 14px;padding:8px;border:1px solid var(--gold);border-radius:8px;background:#1f1a0e}.pv[hidden]{display:none}.pvv{width:240px;height:135px;flex:none;border-radius:5px;overflow:hidden;background:#000}.pvv iframe{width:240px;height:135px;border:0;display:block}.pvi{min-width:0;flex:1}.pvi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvi small{display:block;color:var(--gold);font-size:12px;margin:2px 0 6px}.pvc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute)}.pvc button{height:30px;padding:0 10px;border-radius:5px;background:var(--pan2);border:1px solid var(--line);font-size:12px;font-weight:600}.pvc .la{background:var(--a);color:#06101f;border-color:var(--a)}.pvc .lb{background:var(--b);color:#16061f;border-color:var(--b)}.pvc .stp{border-color:var(--gold);color:var(--gold)}.pvc input{width:80px;accent-color:var(--gold)}
+.pvb{border-color:var(--gold)!important;color:var(--gold)!important}.pvb[aria-pressed=true]{background:var(--gold)!important;color:#1b1300!important}
+.more{padding:10px 14px}.more:empty{display:none}.more button{height:34px;padding:0 16px;border-radius:6px;background:var(--pan2);border:1px solid var(--line);font-weight:600}.more span{font-size:12px;color:var(--mute)}
+@media(max-width:700px){.pv{flex-direction:column;align-items:stretch}.pvv{width:100%;height:auto;aspect-ratio:16/9}.pvv iframe{width:100%;height:100%}}
 #clear.arm{background:var(--hot);color:#fff;border-color:var(--hot)}.snote a{color:var(--a)}
 .styles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .styles button{height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-size:11px;font-weight:700;color:var(--mute)}
@@ -423,13 +427,14 @@ tr.blk td.tt,tr.blk td.im{opacity:.45}
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="pastel" title="Add the YouTube link you copied (from the YouTube app or another tab)">Paste link</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
   <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). A song link pasted on its own goes to the top of Up next and plays next; a playlist link goes to the end. History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</div>
+  <div class="pv" id="pv" hidden><div class="pvv"><div id="pvbox"></div></div><div class="pvi"><b id="pvt"></b><small id="pvs"></small><div class="pvc"><button data-pc="back">−10s</button><button data-pc="fwd">+30s</button><label>Earbuds <input type="range" id="pvvol" min="0" max="100" step="1"></label><button data-pc="A" class="la">Deck A</button><button data-pc="B" class="lb">Deck B</button><button data-pc="next">Play next</button><button data-pc="stop" class="stp">Stop preview</button></div></div></div>
   <div class="ltabs" role="tablist"><button class="ltab" data-tab="q" aria-selected="true">Up next</button><button class="ltab" data-tab="h" aria-selected="false">History</button><button class="ltab" data-tab="s" aria-selected="false">Search YouTube</button></div>
   <div id="pq"><table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
   <div id="ph" hidden><table><tbody id="hbody"></tbody></table></div>
   <div id="ps" hidden>
     <form id="sform" class="srch"><input id="sq" type="search" list="sqs" autocomplete="off" placeholder="Song or artist, e.g. Eddy Kenzo Sitya Loss  (press / to jump here)" aria-label="Search YouTube"><datalist id="sqs"></datalist><button class="addb">Search</button><label class="small"><input type="checkbox" id="saudio"> Prefer audio uploads (fewer blocked videos)</label></form>
     <div class="recent" id="recent"></div><p class="snote" id="snote"></p>
-    <table><tbody id="sbody"></tbody></table>
+    <table><tbody id="sbody"></tbody></table><div class="more" id="smore"></div>
   </div>
 </section>
 <div id="loader"></div>
@@ -1227,11 +1232,12 @@ document.addEventListener('pointerdown',()=>{if(ctx())cfg.dPads.forEach(dLoad)},
 dLoadAll();
 
 /* ---------- Booster (Chrome extension) ---------- */
-let ext=false,extVer='';const LATEST='1.4.0';
+let ext=false,extVer='';const LATEST='1.5.0';
 const older=(a,b)=>{const x=String(a).split('.').map(Number),y=b.split('.').map(Number);for(let k=0;k<3;k++){if((x[k]||0)<y[k])return true;if((x[k]||0)>y[k])return false}return false};
 const tell=(i,m)=>{try{D[i].f?.contentWindow?.postMessage(Object.assign({ytmx:'cmd'},m),'https://www.youtube.com')}catch(e){}};
 window.addEventListener('message',e=>{
   const m=e.data;if(!m||m.ytmx!==true||e.origin!=='https://www.youtube.com')return;
+  if(PV.f&&e.source===PV.f.contentWindow){if(m.type==='route')pvRoute(m);return}
   const i=D.findIndex(d=>d.f&&d.f.contentWindow===e.source);if(i<0)return;
   if(m.type==='hello'){D[i].ext=true;extVer=m.version||'';if(!ext){ext=true;renderBooster()}}
   if(m.type==='route'&&m.err){const why=m.err==='no-permission'?'Open Booster and press Find my headphones first.':m.err==='not-found'?'Those headphones are not connected.':'Chrome would not switch the output ('+m.err+').';toast('Deck '+(i?'B':'A')+': '+why,7000);if(D[i].cue){D[i].cue=false;D[i].vol=-1;renderBooster();apply()}}
@@ -1402,34 +1408,61 @@ function songBadges(it,kind){let s='';const qi=queue.findIndex(q=>q.id===it.id);
   if(D.some(d=>d.item&&d.item.id===it.id&&playing(d.i)))s+='<span class="bdg q">On air</span>';else if(qi>=0)s+='<span class="bdg q">'+(qi===0?'Next up':'In Up next · '+(qi+1))+'</span>';
   if(kind!=='h'){const hh=hist.find(x=>x&&x.id===it.id);if(hh)s+='<span class="bdg p">Played '+esc(ago(hh.t))+'</span>'}
   const L=String(it.len||'').split(':').reduce((a,b)=>a*60+(+b||0),0);if(L>480)s+='<span class="bdg" title="Long video: may be a mix or have a long intro">Long '+esc(it.len)+'</span>';
-  if(blocked.has(it.id))s+='<span class="bdg x" title="The owner does not allow this video to play outside YouTube">Won\'t play here</span>';
+  if(blocked.has(it.id))s+='<span class="bdg x" title="'+esc(blkWhy[it.id]||'The owner does not allow this video to play outside YouTube')+'">'+(blkWhy[it.id]&&/age|sign in/i.test(blkWhy[it.id])?'Age-restricted: won\'t play here':'Won\'t play here')+'</span>';
   return s}
-const blocked=new Set();
+const blocked=new Set(),blkWhy={},checked=new Set();
 function songRow(it,i,sub,kind){const pt=parseTitle(it.title),b=bpmDb[it.id];
-  return '<tr draggable="true" class="'+(blocked.has(it.id)?'blk':'')+'" data-'+kind+'="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(it.id)+'"></td><td class="tt"><b>'+esc(pt.song||it.title||'YouTube video')+'</b>'+songBadges(it,kind)+'<small>'+esc([...new Set([pt.artist||it.channel,...String(sub||'').split(' · ')].filter(Boolean))].join(' · '))+'</small></td><td class="bp mono">'+(b?esc(bpmTxt(it.id)):'')+'</td><td class="sa"></td><td class="ac"><button class="la" data-w="A">Deck A</button><button class="lb" data-w="B">Deck B</button><button data-w="next">Play next</button><button data-w="add">Add to end</button></td></tr>'}
+  return '<tr draggable="true" class="'+(blocked.has(it.id)?'blk':'')+'" data-'+kind+'="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(it.id)+'"></td><td class="tt"><b>'+esc(pt.song||it.title||'YouTube video')+'</b>'+songBadges(it,kind)+'<small>'+esc([...new Set([pt.artist||it.channel,...String(sub||'').split(' · ')].filter(Boolean))].join(' · '))+'</small></td><td class="bp mono">'+(b?esc(bpmTxt(it.id)):'')+'</td><td class="sa"></td><td class="ac">'+(kind==='q'?'':'<button class="pvb" data-w="pv" aria-pressed="'+(PV.item&&PV.item.id===it.id)+'" title="Hear it in your earbuds only">🎧 Preview</button>')+'<button class="la" data-w="A">Deck A</button><button class="lb" data-w="B">Deck B</button><button data-w="next">Play next</button><button data-w="add">Add to end</button></td></tr>'}
 function renderHist(){
   const seen=new Set(),rows=hist.filter(h=>h&&h.id&&!seen.has(h.id)&&seen.add(h.id)).slice(0,100);
   $('hbody').innerHTML=rows.length?rows.map((h,i)=>songRow(h,i,ago(h.t),'h')).join(''):'<tr class="empty"><td colspan="6">Songs you have played will appear here, newest first.</td></tr>';
   $('hbody')._rows=rows;
 }
 ['sbody','hbody'].forEach(b=>$(b).addEventListener('dragstart',e=>{const r=e.target.closest('tr[data-s],tr[data-h]');if(!r)return;e.dataTransfer.setData('text/plain',r.dataset.s!=null?'s:'+r.dataset.s:'h:'+r.dataset.h);e.dataTransfer.effectAllowed='copy';document.body.classList.add('dragging')}));
-$('hbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=$('hbody')._rows[+b.closest('tr').dataset.h];if(it){addSong(it,b.dataset.w);renderHist()}});
+$('hbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=$('hbody')._rows[+b.closest('tr').dataset.h];if(!it)return;if(b.dataset.w==='pv'){preview(it);return}addSong(it,b.dataset.w);renderHist()});
 function renderSearchNote(){$('snote').innerHTML=bridgeOn?'':'Searching from here needs the Booster (version 1.3 or newer) in Chrome on a laptop. Without it, <a id="sext" target="_blank" rel="noopener" href="https://www.youtube.com/">search on YouTube</a> and paste the link above.'}
 async function doSearch(e){
   e&&e.preventDefault();let q=$('sq').value.trim();if(!q)return;
   if(!bridgeOn){renderSearchNote();const a=$('sext');if(a)a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);return}
   addRecent($('sq').value.trim());
   if($('saudio').checked)q+=' audio';
+  srchQ=$('sq').value.trim();srchVar=0;$('smore').innerHTML='';
   $('sbody').innerHTML='<tr class="empty"><td colspan="6">Searching YouTube…</td></tr>';
-  const id='s'+Date.now();
-  const r=await new Promise(res=>{const h=e=>{if(e.source===window&&e.data?.ytmxAI==='res'&&e.data.kind==='search'&&e.data.id===id){removeEventListener('message',h);res(e.data)}};addEventListener('message',h);window.postMessage({ytmxAI:'req',kind:'search',id,q},location.origin);setTimeout(()=>{removeEventListener('message',h);res({error:'timeout'})},15000)});
+  const r=await bridge('search',{q},15000);
   if(r.error||!r.results){$('sbody').innerHTML='<tr class="empty"><td colspan="6">Search did not work ('+esc(r.error||'no results')+'). If the Booster is older than 1.3, update it.</td></tr>';return}
   srchRes=r.results.map(x=>({id:x.id,title:x.title,channel:x.channel,len:x.len,views:x.views}));
-  renderSrch();checkEmbeds(srchRes.map(x=>x.id));
+  renderSrch();checkAll(srchRes.map(x=>x.id));
 }
-function renderSrch(){$('sbody').innerHTML=srchRes.length?srchRes.map((x,i)=>songRow(x,i,[x.channel,x.len,x.views].filter(Boolean).join(' · '),'s')).join(''):'<tr class="empty"><td colspan="6">Nothing found. Try other words.</td></tr>'}
+/* the Booster reads YouTube's normal results page, about 20 songs a time; "More results" reads it again for close variations of the search */
+const VARIANTS=[' audio',' lyrics',' official video',' live performance',' remix',' music video',' visualizer'];
+let srchQ='',srchVar=0;
+function bridge(kind,extra,ms){const id=kind[0]+Date.now()+Math.random().toString(36).slice(2,6);return new Promise(res=>{const h=e=>{if(e.source===window&&e.data?.ytmxAI==='res'&&e.data.kind===kind&&e.data.id===id){removeEventListener('message',h);res(e.data)}};addEventListener('message',h);window.postMessage(Object.assign({ytmxAI:'req',kind,id},extra),location.origin);setTimeout(()=>{removeEventListener('message',h);res({error:'timeout'})},ms)})}
+async function moreResults(){
+  const b=$('smore').querySelector('button');if(b){b.disabled=true;b.textContent='Looking…'}
+  let added=0;
+  while(srchVar<VARIANTS.length&&added<5){const v=VARIANTS[srchVar++];if($('saudio').checked&&v===' audio')continue;
+    const r=await bridge('search',{q:srchQ+v},15000);if(r.error||!r.results)break;
+    for(const x of r.results)if(!srchRes.some(s=>s.id===x.id)){srchRes.push({id:x.id,title:x.title,channel:x.channel,len:x.len,views:x.views});added++}}
+  if(!added)$('smore').innerHTML='<span>No more different results. Try other words.</span>';
+  renderSrch();checkAll(srchRes.map(x=>x.id));
+}
+$('smore').addEventListener('click',e=>{if(e.target.closest('button'))moreResults()});
+function renderSrch(){$('sbody').innerHTML=srchRes.length?srchRes.map((x,i)=>songRow(x,i,[x.channel,x.len,x.views].filter(Boolean).join(' · '),'s')).join(''):'<tr class="empty"><td colspan="6">Nothing found. Try other words.</td></tr>';if(srchRes.length&&srchVar<VARIANTS.length&&!$('smore').querySelector('span:only-child'))$('smore').innerHTML='<button>More results</button> <span>'+srchRes.length+' so far</span>'}
 /* YouTube answers 401 here when the owner has switched off playing on other websites */
-async function checkEmbeds(ids){let hit=false;await Promise.all(ids.filter(id=>!blocked.has(id)).map(async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.status===401||r.status===403){blocked.add(id);hit=true}}catch(e){}}));if(hit){if(libTab==='s')renderSrch();if(libTab==='h')renderHist()}}
+async function checkAll(ids){
+  ids=ids.filter(id=>!checked.has(id));if(!ids.length)return;ids.forEach(id=>checked.add(id));
+  await checkEmbeds(ids);
+  if(!ext||!bridgeOn||older(extVer||'0','1.5.0'))return;
+  const r=await bridge('check',{ids:ids.slice(0,40)},45000);if(!r.res)return;let hit=false;
+  for(const[id,v]of Object.entries(r.res)){
+    const bad=v.status==='UNPLAYABLE'||v.status==='ERROR'||v.status==='LOGIN_REQUIRED'||v.embed===false;
+    if(bad){blocked.add(id);blkWhy[id]=v.status==='LOGIN_REQUIRED'?'Age-restricted or needs sign-in, so it cannot play in the mixer':v.embed===false?'The owner does not allow this video to play outside YouTube':(v.reason||'YouTube says this video is unavailable here');hit=true}}
+  if(hit)rerenderLists();
+}
+function rerenderLists(){if(libTab==='s')renderSrch();if(libTab==='h')renderHist();renderQ()}
+let qcT=null;const qCheck=()=>{clearTimeout(qcT);qcT=setTimeout(()=>{if(queue.length)checkAll(queue.slice(0,40).map(q=>q.id))},1500)};
+setInterval(qCheck,20000);
+async function checkEmbeds(ids){let hit=false;await Promise.all(ids.filter(id=>!blocked.has(id)).map(async id=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.status===401||r.status===403){blocked.add(id);hit=true}}catch(e){}}));if(hit)rerenderLists()}
 let recent=ls.get('srch',[]);if(!Array.isArray(recent))recent=[];
 function addRecent(q){if(!q)return;recent=[q,...recent.filter(r=>r.toLowerCase()!==q.toLowerCase())].slice(0,8);ls.set('srch',recent);renderRecent()}
 function renderRecent(){$('recent').innerHTML=recent.length?'<button disabled style="border:0;background:none;padding:0 2px">Recent:</button>'+recent.map((r,i)=>'<button data-rq="'+i+'">'+esc(r)+'</button>').join(''):''}
@@ -1445,7 +1478,7 @@ $('sq').addEventListener('input',e=>{
 });
 $('saudio').checked=!!cfg.sAudio;$('saudio').onchange=()=>{cfg.sAudio=$('saudio').checked;saveCfg();if($('sq').value.trim())doSearch()};
 $('sform').addEventListener('submit',doSearch);
-$('sbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=srchRes[+b.closest('tr').dataset.s];if(it){addSong(it,b.dataset.w);renderSrch()}});
+$('sbody').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const it=srchRes[+b.closest('tr').dataset.s];if(!it)return;if(b.dataset.w==='pv'){preview(it);return}addSong(it,b.dataset.w);renderSrch()});
 renderSearchNote();
 
 /* ---------- transition styles: pick one for the next mix (or Auto), MIX and auto mix use it ---------- */
@@ -1569,9 +1602,9 @@ function renderGo(){
   $('mix').firstChild.nodeValue=mixing?'MIXING ':teasing?'TEASING ':(D[L].item||D[1-L].item?'MIX ':'START ');
   $('nx').textContent=nxt?'→ '+(parseTitle(nxt.title).song||'YouTube video'):'Library is empty';
 }
-function renderQ(){
+function renderQ(){try{qCheck()}catch(e){}
   $('cnt').textContent=queue.length?queue.length+(queue.length===1?' song':' songs'):'';
-  $('queue').innerHTML=queue.length?queue.map((q,i)=>{const pt=parseTitle(q.title),b=bpmDb[q.id];return '<tr draggable="true" data-q="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(q.id)+'"></td><td class="tt"><b>'+esc(pt.song||'YouTube video')+'</b><small>'+esc(pt.artist)+(i===0?(pt.artist?' · ':'')+'next up':'')+(marksOf(q.id).some(v=>v!=null)?' · marks '+marksOf(q.id).map((v,k)=>v!=null?(k+1):null).filter(Boolean).join(','):'')+'</small></td><td class="bp"><input class="bpi mono" data-b="'+i+'" value="'+(b?Math.round(b.v*10)/10:'')+'" placeholder="--" title="'+(b?.src==='deezer'?'BPM from Deezer, may be off. Tap on a deck to check.':'Type the BPM or tap it on a deck')+'" aria-label="BPM"></td><td class="sa"><input class="sai mono" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start at"></td><td class="ac"><button class="la" data-a="A" data-i="'+i+'">Deck A</button><button class="lb" data-a="B" data-i="'+i+'">Deck B</button><button class="tz" data-a="tz" data-i="'+i+'">Tease</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join(''):'<tr class="empty"><td colspan="6">Nothing here yet. Paste links from YouTube or YouTube Music above.</td></tr>';
+  $('queue').innerHTML=queue.length?queue.map((q,i)=>{const pt=parseTitle(q.title),b=bpmDb[q.id];return '<tr draggable="true" data-q="'+i+'"><td class="n">'+(i+1)+'</td><td class="im"><img alt="" src="'+thumb(q.id)+'"></td><td class="tt"><b>'+esc(pt.song||'YouTube video')+'</b>'+(blocked.has(q.id)?'<span class="bdg x" title="'+esc(blkWhy[q.id]||'The owner does not allow this video to play outside YouTube')+'">Won\'t play here</span>':'')+'<small>'+esc(pt.artist)+(i===0?(pt.artist?' · ':'')+'next up':'')+(marksOf(q.id).some(v=>v!=null)?' · marks '+marksOf(q.id).map((v,k)=>v!=null?(k+1):null).filter(Boolean).join(','):'')+'</small></td><td class="bp"><input class="bpi mono" data-b="'+i+'" value="'+(b?Math.round(b.v*10)/10:'')+'" placeholder="--" title="'+(b?.src==='deezer'?'BPM from Deezer, may be off. Tap on a deck to check.':'Type the BPM or tap it on a deck')+'" aria-label="BPM"></td><td class="sa"><input class="sai mono" data-s="'+i+'" value="'+esc(fmtT(q.start))+'" placeholder="'+esc(mmss(cfg.st))+'" title="Start this song at (seconds or m:ss)" aria-label="Start at"></td><td class="ac"><button class="la" data-a="A" data-i="'+i+'">Deck A</button><button class="lb" data-a="B" data-i="'+i+'">Deck B</button><button class="tz" data-a="tz" data-i="'+i+'">Tease</button><button class="go" data-a="now" data-i="'+i+'">Mix now</button><button data-a="up" data-i="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button data-a="rm" data-i="'+i+'" aria-label="Remove">×</button></td></tr>'}).join(''):'<tr class="empty"><td colspan="6">Nothing here yet. Paste links from YouTube or YouTube Music above.</td></tr>';
   renderGo();
 }
 $('queue').addEventListener('change',e=>{
@@ -1620,6 +1653,44 @@ document.addEventListener('keydown',e=>{
   if(/^[1-9]$/.test(e.key))playPad(+e.key-1);
   if(e.key==='t'||e.key==='T')tease({deck:1-live()});
 });
+/* ---------- preview in the earbuds: a third small player, sent to the headphones by the Booster before it makes any sound ---------- */
+const PV={p:null,f:null,ready:false,item:null,ok:false,q:null,t:null};
+cfg.pvVol=cfg.pvVol??cfg.cueVol??70;
+function pvEnsure(cb){
+  if(PV.p){if(PV.ready)cb();else PV.q=cb;return}
+  const f=document.createElement('iframe');f.title='Preview player';f.allow='autoplay; encrypted-media; speaker-selection';
+  f.src='https://www.youtube.com/embed/?enablejsapi=1&playsinline=1&rel=0&controls=0&origin='+encodeURIComponent(location.origin);
+  $('pvbox').appendChild(f);PV.f=f;PV.q=cb;
+  PV.p=new YT.Player(f,{events:{onReady:()=>{PV.ready=true;try{PV.p.mute()}catch(e){}const q=PV.q;PV.q=null;q&&q()},
+    onStateChange:e=>{if(e.data===1&&!PV.ok&&PV.item){clearTimeout(PV.t);PV.f.contentWindow.postMessage({ytmx:'cmd',cmd:'route',label:cfg.hp},'https://www.youtube.com');PV.t=setTimeout(()=>{if(PV.item&&!PV.ok){toast('The Booster did not answer, so the preview stays silent. Update the Booster to '+LATEST+', then try again.',7000);pvStop()}},6000)}renderPv()},
+    onError:()=>{toast('That video will not play here.');if(PV.item){blocked.add(PV.item.id);rerenderLists()}pvStop()}}});
+}
+function preview(it){
+  if(!ext){$('bpanel').hidden=false;toast('Preview in your earbuds needs the Booster in Chrome on a laptop.',6000);return}
+  if(!cfg.hp){$('bpanel').hidden=false;toast('Choose your headphones here first, so the crowd never hears a preview.',6000);return}
+  if(PV.item&&PV.item.id===it.id){pvStop();return}
+  PV.item={id:it.id,title:it.title||'',channel:it.channel||'',len:it.len||''};PV.ok=false;clearTimeout(PV.t);renderPv();rerenderLists();
+  pvEnsure(()=>{try{PV.p.mute();PV.p.loadVideoById({videoId:it.id,startSeconds:Math.max(startOf(it),30)})}catch(e){}});
+}
+function pvStop(){clearTimeout(PV.t);PV.item=null;PV.ok=false;try{PV.p&&PV.p.mute();PV.p&&PV.p.stopVideo()}catch(e){}renderPv();rerenderLists()}
+function pvRoute(m){
+  if(!PV.item)return;clearTimeout(PV.t);
+  if(!m.err&&m.label===cfg.hp){PV.ok=true;try{PV.p.setVolume(cfg.pvVol);PV.p.unMute()}catch(e){}renderPv();return}
+  toast('Preview stopped: '+(m.err==='no-permission'?'open the Booster panel and press Find my headphones.':m.err==='not-found'?'your headphones are not connected.':'Chrome would not switch the output ('+m.err+').'),7000);pvStop();
+}
+function renderPv(){
+  $('pv').hidden=!PV.item;if(!PV.item)return;const pt=parseTitle(PV.item.title);
+  $('pvt').textContent=(pt.song||PV.item.title||'YouTube video')+(pt.artist?' · '+pt.artist:'');
+  let c=0,d=0;try{c=PV.p.getCurrentTime()||0;d=PV.p.getDuration()||0}catch(e){}
+  $('pvs').textContent=PV.ok?'🎧 In your earbuds only · '+mmss(c)+(d?' / '+mmss(d):''):'Sending to your earbuds first… (silent until then)';
+}
+setInterval(()=>{if(PV.item)renderPv()},500);
+$('pvvol').value=cfg.pvVol;$('pvvol').oninput=()=>{cfg.pvVol=+$('pvvol').value;saveCfg();if(PV.ok)try{PV.p.setVolume(cfg.pvVol)}catch(e){}};
+$('pv').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b||!PV.item)return;const a=b.dataset.pc,it={id:PV.item.id,title:PV.item.title};
+  if(a==='stop')return pvStop();
+  if(a==='back'||a==='fwd'){try{PV.p.seekTo(Math.max(0,PV.p.getCurrentTime()+(a==='fwd'?30:-10)),true)}catch(x){}return}
+  pvStop();addSong(it,a);rerenderLists()});
+
 /* during a set: warn before the page is closed or reloaded, and keep the screen awake */
 const onAir=()=>D.some(d=>d.item&&playing(d.i));
 window.addEventListener('beforeunload',e=>{if(onAir()){e.preventDefault();e.returnValue=''}});

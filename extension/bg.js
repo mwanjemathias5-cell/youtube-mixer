@@ -33,16 +33,43 @@ async function ytSearch(q) {
   let d; try { d = JSON.parse(m[1]); } catch (e) { return { error: 'parse' }; }
   const out = [];
   (function walk(o) {
-    if (!o || typeof o !== 'object' || out.length >= 20) return;
+    if (!o || typeof o !== 'object' || out.length >= 30) return;
     if (o.videoRenderer) { const v = o.videoRenderer; if (v.videoId) out.push({ id: v.videoId, title: (v.title && v.title.runs || []).map(r => r.text).join(''), channel: v.ownerText && v.ownerText.runs && v.ownerText.runs[0].text || '', len: v.lengthText && v.lengthText.simpleText || '', views: v.viewCountText && v.viewCountText.simpleText || '' }); return; }
     for (const k in o) walk(o[k]);
   })(d);
   return { results: out };
 }
 
+/* Will this video play inside the mixer? Read its normal watch page: it says whether it plays outside YouTube,
+   whether it is blocked in this country, and whether it needs sign-in (age-restricted). Nothing is changed or signed into. */
+const playCache = {};
+async function playable(id) {
+  if (!/^[\w-]{11}$/.test(id)) return { status: 'BAD' };
+  if (playCache[id]) return playCache[id];
+  let h;
+  try { h = await (await fetch('https://www.youtube.com/watch?v=' + id + '&hl=en&gl=UG', { credentials: 'omit' })).text(); }
+  catch (e) { return { status: 'UNKNOWN' }; }
+  const i = h.indexOf('ytInitialPlayerResponse');
+  if (i < 0) return { status: 'UNKNOWN' };
+  const s = h.slice(i, i + 400000);
+  const st = (s.match(/"playabilityStatus":\{"status":"([A-Z_]+)"/) || [])[1] || 'UNKNOWN';
+  const emb = (s.match(/"playableInEmbed":(true|false)/) || [])[1];
+  const why = (s.match(/"playabilityStatus":\{[^{}]*?"reason":"((?:[^"\\]|\\.)*)"/) || [])[1] || '';
+  const r = { status: st, embed: emb === undefined ? null : emb === 'true', reason: why.replace(/\\u0026/g, '&').replace(/\\"/g, '"').slice(0, 160) };
+  if (st !== 'UNKNOWN') playCache[id] = r;
+  return r;
+}
+async function checkMany(ids) {
+  ids = [...new Set((ids || []).map(String))].slice(0, 40);
+  const out = {}; let k = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (k < ids.length) { const id = ids[k++]; out[id] = await playable(id); } }));
+  return { res: out };
+}
+
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   (async () => {
     if (m.type === 'yt-search') return reply(await ytSearch(String(m.q || '').slice(0, 200)));
+    if (m.type === 'yt-check') return reply(await checkMany(m.ids));
     if (m.type === 'ai') return reply(await ask(m));
     if (m.type === 'status') { const { key, model = 'claude-opus-5-5', spent = 0 } = await get(['key', 'model', 'spent']); return reply({ hasKey: !!key, model, spent }); }
     if (m.type === 'test') return reply(await ask({ system: 'Reply with the single word OK.', user: 'Test', max_tokens: 5 }));

@@ -9,6 +9,7 @@
     const d = e.data;
     if (d.kind === 'status') return status();
     if (d.kind === 'search') return chrome.runtime.sendMessage({ type: 'yt-search', q: d.q }, r => post(Object.assign({ kind: 'search', id: d.id }, r || { error: 'no-answer' })));
+    if (d.kind === 'check') return chrome.runtime.sendMessage({ type: 'yt-check', ids: Array.isArray(d.ids) ? d.ids.slice(0, 40) : [] }, r => post(Object.assign({ kind: 'check', id: d.id }, r || { error: 'no-answer' })));
     if (d.kind === 'ask') chrome.runtime.sendMessage({ type: 'ai', system: String(d.system || '').slice(0, 20000), user: String(d.user || '').slice(0, 60000), max_tokens: d.max_tokens }, r => post(Object.assign({ kind: 'answer', id: d.id }, r || { error: 'no-answer' })));
   });
   chrome.storage.onChanged.addListener(status);
