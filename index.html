@@ -248,6 +248,36 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
 .styles button[aria-pressed=true]{background:#ececef;color:#111;border-color:#ececef}
 .styles button.off{opacity:.45}
 /* responsive */
+/* drums */
+.drums{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:14px 22px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1b1b1f,#17171a)}
+.drums[data-hide=true]{grid-template-columns:1fr}.drums[data-hide=true] .dgrid,.drums[data-hide=true] .dside{display:none}
+.dhead{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dhead .lab{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.dhead .lock{font-size:12px;color:var(--mute)}.dhead .lock b{color:var(--ink)}
+.dhead .hide{margin-left:auto;height:28px;padding:0 10px;border-radius:5px;background:var(--pan2);border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dp{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:64px;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--dc) 72%,#000);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--dc) 45%,#000),0 0 0 1px color-mix(in srgb,var(--dc) 40%,#000);color:#fff;text-align:left;font-weight:800;font-size:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .05s,filter .05s}
+.dp small{font-size:10px;font-weight:600;opacity:.75}
+.dp .k{position:absolute;right:8px;top:7px;font-size:10px;font-weight:700;opacity:.6}
+.dp .ch{position:absolute;right:4px;bottom:4px;width:24px;height:22px;border-radius:5px;background:rgba(0,0,0,.25);font-size:12px;color:#fff;opacity:.75}
+.dp .ch:hover{opacity:1}
+.dp.hit{transform:scale(.96);filter:brightness(1.45) saturate(1.2);box-shadow:0 0 18px var(--dc)}
+.dside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.beats{display:flex;gap:6px;flex-wrap:wrap}
+.beats button{height:34px;padding:0 12px;border-radius:17px;background:var(--pan2);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute)}
+.beats button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#062317}
+.drow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.drow label{display:flex;gap:6px;align-items:center}
+.drow input[type=range]{width:110px;accent-color:var(--go)}
+.drow input[type=number]{width:4.4em;background:var(--top);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+.drow input[type=checkbox]{accent-color:var(--go);width:16px;height:16px}
+.dbig{height:40px;padding:0 16px;border-radius:7px;font-weight:800;font-size:13px;letter-spacing:.03em;border:1px solid var(--line);background:var(--pan2)}
+.dbig.play[aria-pressed=true]{background:var(--go);color:#062317;border-color:var(--go)}
+.dbig.bu{border-color:var(--hot);color:var(--hot)}.dbig.bu[aria-pressed=true]{background:var(--hot);color:#fff}
+.dbig.sm{height:32px;padding:0 10px;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;max-width:420px}
+.steps i{height:8px;border-radius:2px;background:#2b2b30}.steps i:nth-child(4n+1){background:#3a3a41}
+.steps i.on{background:var(--go)}
 @media(max-width:1180px){.rig{grid-template-columns:minmax(0,1fr) 160px 160px minmax(0,1fr)}.deck{grid-template-columns:80px minmax(0,1fr);padding:12px}.dB{grid-template-columns:minmax(0,1fr) 80px}.ti{font-size:17px}.cd{font-size:18px}}
 @media(max-width:900px){
   .rig{grid-template-columns:minmax(0,1fr);grid-template-areas:"hA" "dA" "vA" "tA" "mx" "hB" "dB" "vB" "tB"}
@@ -272,6 +302,8 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   td.ac{grid-column:1/-1;text-align:left;white-space:normal}
   td.ac button{margin:3px 3px 0 0}
 }
+@media(max-width:900px){.drums{grid-template-columns:1fr}.dp{height:58px;font-size:13px}}
+@media(max-width:480px){.dgrid{gap:6px}.dp{height:54px;padding:6px 8px;font-size:12px}.dp .k{display:none}}
 </style>
 </head>
 <body>
@@ -362,6 +394,21 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   </div>
 </div>
 
+<section class="drums" id="drums">
+  <div class="dhead"><span class="lab">DRUMS</span><span class="lock" id="dlock"></span><button class="hide" id="dhide" aria-pressed="false">Hide drums</button></div>
+  <div class="dgrid" id="dgrid"></div>
+  <div class="dside">
+    <div class="beats" id="beats" role="group" aria-label="Beat"></div>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <div class="drow"><button class="dbig play" id="dplay" aria-pressed="false">▶ Play beat</button><button class="dbig bu" id="dbuild" aria-pressed="false" title="4-bar snare roll that speeds up, then a crash on the drop">Build-up</button><button class="dbig sm" id="dfill" title="One-bar drum fill on the next bar">Fill</button></div>
+    <div class="drow">
+      <label>Drums level <input type="range" id="dvol" min="0" max="100" step="1"><output id="odvol" class="mono"></output></label>
+      <label title="Used when the song on air has no BPM yet">BPM <input type="number" id="dbpm" min="60" max="200" step="1"></label>
+      <label title="Pads you hit land on the next 16th note, so they stay in time"><input type="checkbox" id="dsnap"> Snap pads to beat</label>
+      <label title="If the beat sounds early or late against the song, move it here">Timing <button class="dbig sm" id="dnl" aria-label="Drums earlier">−</button><output id="odn" class="mono"></output><button class="dbig sm" id="dnr" aria-label="Drums later">+</button></label>
+    </div>
+  </div>
+</section>
 <section class="ai" id="ai" hidden>
   <div class="aih"><h2>AI DJ</h2><span id="aist"></span><button class="tbtn" id="aiask">Ask AI DJ</button><button class="tbtn" id="aiauto" aria-pressed="false" title="Offer tips automatically when a song starts and before it ends">Auto tips</button></div>
   <div class="aitips" id="aitips"></div>
@@ -371,7 +418,7 @@ body.dragging .deck,body.dragging .hd{outline:2px dashed color-mix(in srgb,var(-
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
-  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known.</div>
+  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</div>
   <div class="ltabs" role="tablist"><button class="ltab" data-tab="q" aria-selected="true">Up next</button><button class="ltab" data-tab="h" aria-selected="false">History</button><button class="ltab" data-tab="s" aria-selected="false">Search YouTube</button></div>
   <div id="pq"><table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
   <div id="ph" hidden><table><tbody id="hbody"></tbody></table></div>
@@ -882,7 +929,7 @@ async function loadDefaults(){
 document.addEventListener('pointerdown',()=>{if(!ctx())return;PADS.forEach(async(p,i)=>{const b=custom[i]?custom[i].blob:defs[i];if(b&&!bufs[i])try{bufs[i]=await ac.decodeAudioData(await b.arrayBuffer())}catch(e){}})},{once:true});
 let padTarget=null,prevSrc=null;
 function openChooser(i){
-  $('chn').textContent=(i+1);
+  $('chn').textContent=(i+1);$('chown').hidden=false;
   if(i===TAG){
     $('chlist').innerHTML='<h4>DJ Desh tags</h4>'+TAGS.map((t,k)=>'<div class="it'+(cfg.tag===k?' cur':'')+'"><button data-tpv="'+k+'" aria-label="Listen">▶</button><span>'+esc(t[0])+'<small>'+(t[1]?'then '+esc(LIBI[t[1]][1].toLowerCase()):'')+'</small></span><button data-tuse="'+k+'">'+(cfg.tag===k?'Chosen':'Use')+'</button></div>').join('')+'<p class="small">▶ plays it in the computer voice. For the real thing, choose a tag, close this, press the red ● on the pad and shout it into the laptop mic; it plays back with an echo. Recording again replaces it.</p>'+(custom[TAG]?'<div class="row"><button class="tbtn" data-tclear="1">Remove my recording</button></div>':'');
     $('chooser').hidden=false;return;
@@ -956,6 +1003,208 @@ $('pads').addEventListener('dragleave',e=>{const p=e.target.closest('.pad');if(p
 $('pads').addEventListener('drop',e=>{const p=e.target.closest('.pad');if(!p)return;e.preventDefault();p.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)setPad(+p.dataset.p,f)});
 renderPads();
 idbAll().then(all=>{for(const[k,v]of Object.entries(all))if(/^\d+$/.test(k)&&v&&v.blob)custom[k]=v;renderPads()}).catch(()=>{}).finally(loadDefaults);
+
+/* ---------- drums: real drum recordings (Creative Commons 0, Freesound.org) on 12 pads, plus beats that lock to the song on air ---------- */
+const DLIB=[
+  ['k1','Kick','Kicks','171/171104_2394245','DWSD'],
+  ['k2','808 kick','Kicks','190/190942_2661752','Elektronikz'],
+  ['k3','808 deep kick','Kicks','208/208447_1137749','EKVelika'],
+  ['k4','909 kick','Kicks','145/145775_2101444','ZeSoundResearchInc.'],
+  ['k5','Fat kick','Kicks','124/124386_276157','cubix'],
+  ['s1','Snare','Snares & claps','172/172122_3211085','n1ghthawk'],
+  ['s2','Punchy snare','Snares & claps','240/240434_4181817','WillOlis'],
+  ['s3','Trap snare','Snares & claps','517/517297_10137963','muffin3k'],
+  ['s4','Electronic snare','Snares & claps','271/271077_4965320','IanStarGem'],
+  ['c1','Fat clap','Snares & claps','239/239906_2906614','a Freesound user'],
+  ['c2','Clap','Snares & claps','509/509526_8027050','synthnisse'],
+  ['c3','Disco clap','Snares & claps','169/169085_2514850','NenadSimic'],
+  ['h1','Hi-hat','Hats & shakers','250/250530_1676145','waveplaySFX'],
+  ['h2','Soft hi-hat','Hats & shakers','674/674296_3130497','TheEndOfACycle'],
+  ['h3','Open hat','Hats & shakers','0/814_797','bdu'],
+  ['h4','Open hat (cymbal)','Hats & shakers','104/104230_1531859','minorr'],
+  ['h5','909 open hat (short)','Hats & shakers','165/165028_2287151','Rodrigo The Mad'],
+  ['sh1','Egg shaker','Hats & shakers','199/199823_3485902','connermusician'],
+  ['sh2','Shaker','Hats & shakers','442/442892_71257','qubodup'],
+  ['r1','Rimshot','Percussion','26/26245_186094','bitsmart'],
+  ['r2','Side stick','Percussion','82/82280_1299633','KEVOY'],
+  ['t1','Analog tom','Percussion','82/82236_1299633','KEVOY'],
+  ['t2','Tom','Percussion','261/261449_3797507','Logicogonist'],
+  ['cr1','909 crash','Cymbals','743/743638_16076002','3nderium'],
+  ['cr2','Crash cymbal','Cymbals','538/538194_11865776','JoMungus'],
+  ['dj1','Djembe slap','Hand drums','659/659910_8499836','PanPiper5'],
+  ['dj2','Djembe bass','Hand drums','659/659911_8499836','PanPiper5'],
+  ['dj3','Djembe low','Hand drums','54/54020_512432','domingus'],
+  ['dj4','Djembe rim','Hand drums','158/158969_2394766','carlmartin'],
+  ['cg1','Conga low','Hand drums','99/99865_29308','menegass'],
+  ['cg2','Conga high','Hand drums','99/99864_29308','menegass'],
+  ['cg3','Conga mute','Hand drums','99/99863_29308','menegass'],
+  ['log','Log drum','Amapiano',null,null]];
+const DLI=Object.fromEntries(DLIB.map(l=>[l[0],l]));
+const DROLE=['Kick','808','Snare','Clap','Hi-hat','Open hat','Shaker','Rim','Crash','Djembe','Conga','Log drum'];
+const DDEF=['k1','k2','s1','c1','h1','h3','sh1','r1','cr1','dj1','cg1','log'];
+const DCOL=['#ff3d6e','#ff7a2f','#f2b705','#e64bd0','#1fbf8f','#16a9c9','#6cc04a','#8f6bff','#4f7df0','#d9632b','#b8862a','#c23b8f'];
+const DGAIN=[1,.95,.8,.8,.42,.45,.55,.7,.55,.8,.75,.85];
+const DKEYS='qwerasdfzxcv';
+cfg.dPads=Array.isArray(cfg.dPads)&&cfg.dPads.length===12&&cfg.dPads.every(v=>DLI[v])?cfg.dPads:DDEF.slice();
+cfg.dVol=cfg.dVol??70;cfg.dBpm=cfg.dBpm||120;cfg.dNudge=cfg.dNudge||0;cfg.dBeat=cfg.dBeat||'perc';cfg.dSnap=!!cfg.dSnap;cfg.dHide=!!cfg.dHide;
+/* 16 steps a bar. x = hit, o = soft hit. Log drum letters are notes. Rows are pad numbers. */
+const BEATS={
+  perc:{n:'Afro perc',t:'Hand drums and shaker only, no kick: sits on top of any song',r:{9:'..x...o...x.o.x.',10:'x..o.x.o..x.o.xo',6:'.o.o.o.o.o.o.o.o',7:'...x......x.....'}},
+  afro:{n:'Afrobeats',r:{0:'x.....x.x.......',3:'....x.......x...',7:'...x..x....x..x.',6:'x.ox.ox.x.ox.ox.',10:'......x.....x.xx'}},
+  piano:{n:'Amapiano',r:{0:'x...x...x...x...',6:'xoxoxoxoxoxoxoxo',7:'....x..x....x...',5:'..o...o...o...o.',11:'..a..a....c..a.e'}},
+  house:{n:'House',r:{0:'x...x...x...x...',3:'....x.......x...',5:'..x...x...x...x.',6:'.o.o.o.o.o.o.o.o'}},
+  dance:{n:'Dancehall',r:{0:'x...x...x...x...',2:'...x..x....x..x.',4:'x.o.x.o.x.o.x.o.'}},
+  hiphop:{n:'Hip-hop',r:{1:'x......x..x.....',2:'....x.......x...',4:'x.x.x.x.x.x.xxxx'}},
+  kick:{n:'Kick only',t:'Four on the floor, to push a song harder',r:{0:'x...x...x...x...'}}};
+if(!BEATS[cfg.dBeat])cfg.dBeat='perc';
+const NOTE={a:55,b:61.74,c:65.41,d:73.42,e:82.41,g:98};
+const dBlobs={},dBuf={};let dBusG=null,dOpen=null;
+function dBus(){if(dBusG)return dBusG;const g=ac.createGain(),c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;c.attack.value=.003;c.release.value=.15;g.connect(c);c.connect(ac.destination);g.gain.value=cfg.dVol/100*cfg.master/100;return dBusG=g}
+async function dBlob(id){
+  if(dBlobs[id])return dBlobs[id];const url=FS+DLI[id][3],key='u:'+url;
+  try{const db=await idbAll();if(db[key]?.blob)return dBlobs[id]=db[key].blob}catch(e){}
+  const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);const b=await r.blob();idbPut(key,{blob:b}).catch(()=>{});return dBlobs[id]=b;
+}
+/* cut the silence before the hit and even out the loudness, so every pad fires on time and at the same level */
+function dPrep(b){
+  let pk=0;for(let c=0;c<b.numberOfChannels;c++)for(const v of b.getChannelData(c))pk=Math.max(pk,Math.abs(v));if(!pk)return b;
+  const d0=b.getChannelData(0);let a=0;while(a<d0.length&&Math.abs(d0[a])<pk*0.04)a++;a=Math.max(0,a-Math.round(b.sampleRate*0.002));
+  const n=b.length-a,o=ac.createBuffer(b.numberOfChannels,n,b.sampleRate),g=0.9/pk;
+  for(let c=0;c<b.numberOfChannels;c++){const s=b.getChannelData(c),t=o.getChannelData(c);for(let k=0;k<n;k++)t[k]=s[a+k]*g}
+  return o;
+}
+async function dLoad(id){if(id==='log'||dBuf[id])return;if(!ctx())return;try{dBuf[id]=dPrep(await ac.decodeAudioData(await (await dBlob(id)).arrayBuffer()))}catch(e){}}
+async function dLoadAll(){for(const id of cfg.dPads){if(id!=='log')try{await dBlob(id)}catch(e){}}renderDrumPads()}
+const SAT=(()=>{const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(2.2*x)}return c})();
+/* amapiano log drum: producers make it with a synth, so it is made here the same way (pitch drop + saturation) */
+function logDrum(t,vel,f){
+  const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain(),sh=ac.createWaveShaper(),lp=ac.createBiquadFilter();
+  o.type='sine';o.frequency.setValueAtTime(f*2.4,t);o.frequency.exponentialRampToValueAtTime(f,t+0.035);
+  o2.type='triangle';o2.frequency.setValueAtTime(f*4,t);o2.frequency.exponentialRampToValueAtTime(f*2,t+0.03);
+  g2.gain.setValueAtTime(0.4,t);g2.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+  sh.curve=SAT;lp.type='lowpass';lp.frequency.value=1100;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vel*0.95,t+0.004);g.gain.setTargetAtTime(vel*0.6,t+0.05,0.08);g.gain.setTargetAtTime(0.0001,t+0.24,0.07);
+  o.connect(sh);o2.connect(g2);g2.connect(sh);sh.connect(lp);lp.connect(g);g.connect(dBus());o.start(t);o2.start(t);o.stop(t+0.8);o2.stop(t+0.2);
+}
+function dHit(p,t,vel=1,note){
+  const id=cfg.dPads[p];if(id==='log'){logDrum(t,vel*DGAIN[p],note||NOTE.a);return}
+  const b=dBuf[id];if(!b){dLoad(id);return}
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vel*DGAIN[p];s.connect(g);g.connect(dBus());
+  if(p===4&&dOpen){try{dOpen.gain.setTargetAtTime(0,t,0.012)}catch(e){}dOpen=null}
+  if(p===5)dOpen=g;
+  s.start(t);
+}
+function dFlash(p,delay=0){setTimeout(()=>{const el=document.querySelector('.dp[data-d="'+p+'"]');if(el){el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),110)}},delay)}
+function dPress(p){
+  if(!ctx())return;dLoad(cfg.dPads[p]);
+  let t=ac.currentTime;
+  if(cfg.dSnap){const g=dGrid(),sd=60/g.bpm/4;t=g.a+Math.ceil((t+0.004-g.a)/sd)*sd}
+  dHit(p,t);dFlash(p,Math.max(0,(t-ac.currentTime)*1000));
+}
+
+/* ---------- following the song on air ---------- */
+const DR={on:false,next:null,k:0,lastT:-1,ov:null,offs:[],key:null,lastDt:null,free:null,fa:null,fbpm:null,mode:''};
+function dGrid(){
+  const now=ac.currentTime,L=live(),d=D[L];
+  if(d&&d.item&&playing(L)){const b=bpmDb[d.item.id];
+    if(b&&b.v){
+      const dt=curT(L);
+      if(DR.key!==d.item.id){DR.key=d.item.id;DR.offs=[];DR.lastDt=null}
+      if(dt!==DR.lastDt){const o=now-dt;const m=DR.offs.length?dMed():o;if(Math.abs(o-m)>0.25&&DR.offs.length>4){DR.offs=DR.offs.filter(v=>Math.abs(v-o)<0.25)}DR.offs.push(o);if(DR.offs.length>40)DR.offs.shift();DR.lastDt=dt}
+      let an=b.anchor;
+      if(an==null){if(!DR.free||DR.free.id!==d.item.id)DR.free={id:d.item.id,a:dt};an=DR.free.a}
+      DR.fa=null;DR.mode=b.anchor!=null?'lock':'tempo';
+      return {bpm:b.v,a:dMed()+an+cfg.dNudge/1000,L};
+    }}
+  DR.key=null;
+  if(DR.fa==null||DR.fbpm!==cfg.dBpm){DR.fa=DR.next??now+0.05;DR.fbpm=cfg.dBpm}
+  DR.mode='free';return {bpm:cfg.dBpm,a:DR.fa,L:-1};
+}
+function dMed(){const s=DR.offs.slice().sort((a,b)=>a-b);return s.length?s[s.length>>1]:0}
+function dTick(){
+  if(!ac)return;
+  if(dBusG){const v=cfg.dVol/100*cfg.master/100;if(Math.abs(dBusG.gain.value-v)>0.005)dBusG.gain.setTargetAtTime(v,ac.currentTime,0.03)}
+  if(!DR.on&&!DR.ov){DR.next=null;return}
+  const g=dGrid(),sd=60/g.bpm/4,now=ac.currentTime;
+  const relock=()=>{DR.k=Math.ceil((now+0.03-g.a)/sd);DR.next=g.a+DR.k*sd};
+  if(DR.next==null||DR.next<now)relock();
+  else{const k=Math.round((DR.next-g.a)/sd),err=DR.next-(g.a+k*sd);
+    if(Math.abs(err)>0.12)relock();else{if(Math.abs(err)>0.006)DR.next-=err*0.5;DR.k=k}}
+  while(DR.next<now+0.12){dStep(DR.k,DR.next,sd);DR.k++;DR.next+=sd}
+}
+setInterval(dTick,25);
+function dStep(k,t,sd){
+  if(t<DR.lastT+sd*0.5)return;DR.lastT=t;
+  const s=((k%16)+16)%16,ms=Math.max(0,(t-ac.currentTime)*1000);
+  setTimeout(()=>{const st=$('steps').children;for(let i=0;i<16;i++)st[i].classList.toggle('on',i===s)},ms);
+  let replace=false;
+  if(DR.ov){const o=DR.ov;if(o.i<0&&(((k%o.q)+o.q)%o.q===0||o.i<-1))o.i=0;if(o.i>=0){if(o.i<o.len)replace=o.fn(o.i++,t,sd)===true;else{DR.ov=null;renderDrumCtl()}}}
+  if(DR.on&&!replace){const B=BEATS[cfg.dBeat];for(const p in B.r){const c=B.r[p][s];if(c&&c!=='.'){dHit(+p,t,c==='o'?0.55:1,NOTE[c]);if(+p!==11)dFlash(+p,ms)}}}
+}
+function dOverlay(kind){
+  if(!ctx())return;
+  if(DR.ov&&DR.ov.kind===kind){DR.ov=null;renderDrumCtl();return}
+  cfg.dPads.forEach(dLoad);
+  const g=dGrid(),sd=60/g.bpm/4,q=g.L<0&&!DR.on?4:16,kNow=Math.ceil((ac.currentTime+0.05-g.a)/sd),from=Math.max(kNow,DR.on&&DR.next!=null?DR.k:0),k0=Math.ceil(from/q)*q;
+  if(kind==='build')DR.ov={kind,i:-1,q,len:65,fn:(i,t,sd)=>{
+    if(i===64){dHit(8,t);dHit(0,t);dFlash(8);return false}
+    const bar=i>>4,ev=[4,2,1,1][bar],v=0.3+0.7*i/64;
+    if(i%ev===0){dHit(2,t,v);dFlash(2,(t-ac.currentTime)*1000)}
+    if(bar===3)dHit(2,t+sd/2,v);
+    if(i%4===0&&bar<3)dHit(0,t,0.6+0.1*bar);
+    return true}};
+  else DR.ov={kind,i:-1,q,len:17,fn:(i,t)=>{
+    if(i===16){dHit(8,t);dHit(0,t);return false}
+    const f={0:[0,1],4:[2,.8],8:[2,.7],10:[2,.75],11:[9,.9],12:[2,.85],13:[2,.9],14:[10,1],15:[2,1]}[i];
+    if(f){dHit(f[0],t,f[1]);dFlash(f[0],(t-ac.currentTime)*1000)}
+    return i>=8}};
+  renderDrumCtl();
+  const wait=Math.max(0,(k0*sd+g.a)-ac.currentTime);if(wait>0.6)toast((kind==='build'?'Build-up':'Fill')+' starts on the next bar.',1800);
+}
+
+/* ---------- drums on screen ---------- */
+function renderDrumPads(){
+  $('dgrid').innerHTML=cfg.dPads.map((id,p)=>'<div class="dp" role="button" tabindex="0" data-d="'+p+'" style="--dc:'+DCOL[p]+'" title="'+esc(DLI[id][1])+' · key '+DKEYS[p].toUpperCase()+'"><span>'+esc(DROLE[p])+'<small style="display:block">'+esc(DLI[id][1]===DROLE[p]?'':DLI[id][1])+'</small></span><span class="k">'+DKEYS[p].toUpperCase()+'</span><button class="ch" data-dch="'+p+'" aria-label="Choose the sound for the '+esc(DROLE[p])+' pad">⋯</button></div>').join('');
+}
+function renderDrumCtl(){
+  $('beats').innerHTML=Object.entries(BEATS).map(([k,b])=>'<button data-beat="'+k+'" aria-pressed="'+(cfg.dBeat===k)+'"'+(b.t?' title="'+esc(b.t)+'"':'')+'>'+esc(b.n)+'</button>').join('');
+  $('dplay').setAttribute('aria-pressed',DR.on);$('dplay').textContent=DR.on?'■ Stop beat':'▶ Play beat';
+  $('dbuild').setAttribute('aria-pressed',DR.ov?.kind==='build');$('dfill').setAttribute('aria-pressed',DR.ov?.kind==='fill');
+  $('drums').dataset.hide=cfg.dHide;$('dhide').textContent=cfg.dHide?'Show drums':'Hide drums';$('dhide').setAttribute('aria-pressed',cfg.dHide);
+  $('odn').textContent=(cfg.dNudge>0?'+':'')+cfg.dNudge+' ms';
+}
+function renderDrumLock(){
+  const L=live(),d=D[L],b=d&&d.item?bpmDb[d.item.id]:null,on=d&&d.item&&playing(L);
+  $('dlock').innerHTML=on&&b&&b.v?(b.anchor!=null?'Locked to <b>Deck '+(L?'B':'A')+' · '+(+b.v).toFixed(1).replace(/\.0$/,'')+' BPM</b>':'Following <b>Deck '+(L?'B':'A')+' · '+(+b.v).toFixed(1).replace(/\.0$/,'')+' BPM</b> · press TAP on the beat to line the bars up'):'Own tempo <b>'+cfg.dBpm+' BPM</b>'+(on?' · this song has no BPM yet (TAP, Detect BPM or type it)':'');
+}
+$('steps').innerHTML='<i></i>'.repeat(16);
+renderDrumPads();renderDrumCtl();renderDrumLock();setInterval(renderDrumLock,700);
+$('dvol').value=cfg.dVol;$('odvol').textContent=cfg.dVol+'%';$('dvol').oninput=()=>{cfg.dVol=+$('dvol').value;$('odvol').textContent=cfg.dVol+'%';saveCfg()};
+$('dbpm').value=cfg.dBpm;$('dbpm').onchange=()=>{const v=Math.round(+$('dbpm').value);if(v>=60&&v<=200){cfg.dBpm=v;saveCfg();renderDrumLock()}else $('dbpm').value=cfg.dBpm};
+$('dsnap').checked=cfg.dSnap;$('dsnap').onchange=()=>{cfg.dSnap=$('dsnap').checked;saveCfg()};
+const nudge=v=>{cfg.dNudge=Math.max(-200,Math.min(200,cfg.dNudge+v));saveCfg();renderDrumCtl()};
+$('dnl').onclick=()=>nudge(-10);$('dnr').onclick=()=>nudge(10);
+$('dhide').onclick=()=>{cfg.dHide=!cfg.dHide;saveCfg();renderDrumCtl()};
+$('beats').addEventListener('click',e=>{const b=e.target.closest('[data-beat]');if(!b)return;cfg.dBeat=b.dataset.beat;saveCfg();renderDrumCtl();if(!DR.on)$('dplay').click()});
+$('dplay').onclick=()=>{if(!ctx())return;cfg.dPads.forEach(dLoad);DR.on=!DR.on;if(!DR.on&&!DR.ov){const st=$('steps').children;for(const i of st)i.classList.remove('on')}renderDrumCtl()};
+$('dbuild').onclick=()=>dOverlay('build');$('dfill').onclick=()=>dOverlay('fill');
+$('dgrid').addEventListener('pointerdown',e=>{if(e.target.closest('[data-dch]'))return;const p=e.target.closest('.dp');if(!p)return;e.preventDefault();dPress(+p.dataset.d)});
+$('dgrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.dp')){e.preventDefault();e.stopPropagation();dPress(+e.target.dataset.d)}});
+$('dgrid').addEventListener('click',e=>{const c=e.target.closest('[data-dch]');if(c)openDrumChooser(+c.dataset.dch)});
+let dTarget=null;
+function openDrumChooser(p){
+  dTarget=p;$('chn').textContent=DROLE[p]+' (drums)';$('chown').hidden=true;
+  const cats=[...new Set(DLIB.map(l=>l[2]))];
+  $('chlist').innerHTML=cats.map(c=>'<h4>'+esc(c)+'</h4>'+DLIB.filter(l=>l[2]===c).map(l=>'<div class="it'+(cfg.dPads[p]===l[0]?' cur':'')+'"><button data-dpv="'+l[0]+'" aria-label="Listen">▶</button><span>'+esc(l[1])+'<small>'+(l[4]?'by '+esc(l[4]):'made in the browser, like the producers do')+'</small></span><button data-duse="'+l[0]+'">'+(cfg.dPads[p]===l[0]?'On this pad':'Use')+'</button></div>').join('')).join('');
+  $('chooser').hidden=false;
+}
+$('chlist').addEventListener('click',async e=>{
+  const pv=e.target.closest('[data-dpv]'),us=e.target.closest('[data-duse]');
+  if(pv){if(!ctx())return;const id=pv.dataset.dpv;if(id==='log'){logDrum(ac.currentTime,.85,NOTE.a);logDrum(ac.currentTime+.3,.85,NOTE.c);return}pv.textContent='…';await dLoad(id);pv.textContent='▶';const b=dBuf[id];if(!b){toast('Could not load that sound. Check the internet connection.');return}const s=ac.createBufferSource();s.buffer=b;s.connect(dBus());s.start()}
+  if(us){const id=us.dataset.duse;cfg.dPads[dTarget]=id;saveCfg();dLoad(id);renderDrumPads();$('chooser').hidden=true;toast(DROLE[dTarget]+' pad: '+DLI[id][1]+'.')}
+});
+document.addEventListener('pointerdown',()=>{if(ctx())cfg.dPads.forEach(dLoad)},{once:true});
+dLoadAll();
 
 /* ---------- Booster (Chrome extension) ---------- */
 let ext=false,extVer='';const LATEST='1.4.0';
@@ -1318,6 +1567,7 @@ function renderAll(){renderDeck(0);renderDeck(1);renderGo()}
 
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea'))return;
+  const dk=e.key.length===1?DKEYS.indexOf(e.key.toLowerCase()):-1;if(dk>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)dPress(dk);return}
   if(e.key==='n'||e.key==='N'||e.key==='ArrowRight'){e.preventDefault();mix()}
   if(e.key===' '){e.preventDefault();const L=live(),d=D[L];if(!d.ready)return;if(playing(L))d.p.pauseVideo();else if(d.item)d.p.playVideo()}
   if(/^[1-9]$/.test(e.key))playPad(+e.key-1);
