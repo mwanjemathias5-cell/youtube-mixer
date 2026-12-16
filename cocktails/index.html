@@ -577,7 +577,7 @@ document.querySelector('nav.tabs').addEventListener('click',e=>{const a=e.target
 addEventListener('hashchange',route);
 
 if(!gm){fillEvent();render();route();$('st').textContent='Saved on this phone';if(!localStorage.getItem(LK))persist()}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 </script>
 </body>
