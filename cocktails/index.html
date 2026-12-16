@@ -326,7 +326,7 @@ if(gm){
 let S,hist=[],openD=new Set(),openP=new Set(),noAlc={},ticks={};
 try{S=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
 /* spelling fix for menus saved before 16 Dec */
-if(S){let j=JSON.stringify(S);const k=j;for(const old of ['Silent Ban'+'ners','Silent Bun'+'ners'])j=j.split(old).join('Silent Burners');if(j!==k)S=JSON.parse(j)}
+if(S){let j=JSON.stringify(S);const k=j;for(const old of ['Silent Ban'+'ners','Silent Bun'+'ners'])j=j.split(old).join('Silent Burners');if(j!==k){S=JSON.parse(j);try{localStorage.setItem(LK,j)}catch(e){}}}
 if(!S||!Array.isArray(S.drinks))S=JSON.parse(JSON.stringify(SEED));
 if(!STY.includes(S.event.style))S.event.style='recharge';
 try{ticks=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
