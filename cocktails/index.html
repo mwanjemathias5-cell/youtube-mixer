@@ -3,43 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cocktail bar</title>
+<title>Recharge cocktail bar</title>
 <meta name="description" content="Plan the party bar on your phone: drinks and recipes, shopping list in Uganda shillings, bar prep, one-glass recipes while you pour, and a menu guests open with a QR code.">
-<meta name="theme-color" content="#12332b">
+<meta name="theme-color" content="#5c0d27">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cocktail bar">
+<meta name="apple-mobile-web-app-title" content="Recharge bar">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Yellowtail&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1716);--soft:light-dark(#f3f5f4,#16211f);--line:light-dark(#dfe5e3,#2a3a37);--ink:light-dark(#16201e,#ecf2ef);--mute:light-dark(#5b6b67,#9fb2ad);--band:#12332b;--acc:#b0154f;--acc2:#f2d54b;--navh:64px}
+:root{color-scheme:light;--bg:#fdf3ec;--soft:#f9e6db;--line:#ecd0c2;--ink:#3b0a1b;--mute:#8a5a63;--band:#5c0d27;--acc:#e8384f;--acc2:#f5b21f;--teal:#1fb3b0;--navh:64px;--disp:"Lilita One",Impact,"Arial Black",sans-serif;--scr:Yellowtail,"Brush Script MT",cursive}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:500;border:1px solid var(--line)}
-button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button{cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;background:#fff;font-weight:600;border:2px solid var(--line)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 3px 0 #a3172b}
 button:disabled{opacity:.45;cursor:default}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
+input,select,textarea{background:#fff;border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
 textarea{min-height:96px;resize:vertical}
 input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--acc);flex:none}
 :focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 label{display:block;font-size:14px;color:var(--mute)}
 label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:var(--band);color:#f3efe6;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header{position:sticky;top:0;z-index:5;background:var(--band);color:#fdf3ec;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:4px solid var(--teal)}
 .hd{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.hd h1{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hd .st{font-size:12px;color:#bcd3cb}
-.hd button{min-height:40px;padding:0 12px;background:#1d4a3f;border-color:#2c5c50;color:#f3efe6}
+.hd h1{font:400 26px/1 var(--disp);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ff5d73;letter-spacing:.02em}
+.hd h1 i{font:400 26px/1 var(--scr);color:var(--acc2);font-style:normal;margin-right:4px}
+.hd .st{font-size:12px;color:#f3c7cf}
+@media(max-width:480px){.hd .st{display:none}}
+.hd button{min-height:38px;padding:0 12px;background:#7a1636;border-color:#8f2446;color:#fdf3ec}
 main{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--navh) + 32px + env(safe-area-inset-bottom))}
 section[hidden]{display:none}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--band);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px #0004}
-nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--navh);color:#9fbfb5;text-decoration:none;font-size:12px;font-weight:500}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--band);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);border-top:4px solid var(--teal)}
+nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--navh);color:#e9b7c1;text-decoration:none;font-size:12px;font-weight:600}
 nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current=page]{color:var(--acc2)}
-h2{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 12px}
+h2{font:400 30px/1.1 var(--disp);margin:0 0 12px;color:var(--acc);letter-spacing:.01em}
 h3{font-size:17px;margin:0 0 6px}
 .note{font-size:13px;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -47,53 +49,77 @@ h3{font-size:17px;margin:0 0 6px}
 ul,ol{list-style:none;margin:0;padding:0}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
-.party{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;background:var(--soft)}
+.party{border:2px solid var(--line);border-radius:14px;margin-bottom:16px;background:var(--soft)}
 .party>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .party>summary::-webkit-details-marker{display:none}
-.party>summary b{display:block;font-weight:500}.party>summary span{font-size:14px;color:var(--mute)}
+.party>summary b{display:block;font-weight:700}.party>summary span{font-size:14px;color:var(--mute)}
 .party>summary i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;white-space:nowrap}
 .party .in{padding:0 14px 14px;display:grid;gap:12px}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;padding:12px 0;border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin-bottom:16px}
 .sum div{font-size:13px;color:var(--mute)}
 .sum b{display:block;font-size:22px;color:var(--ink);font-weight:700;line-height:1.2}
-.picks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.picks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
 .picks li:first-child{border-top:0}
-.picks b{display:block;font-weight:500}
+.picks b{display:block;font-weight:600}
 .picks span{display:block;font-size:13px;color:var(--mute)}
 .picks select{width:auto;min-height:40px;font-size:14px;padding:4px 8px}
-/* menu card */
-.card{--c-bg:#12332b;--c-ink:#f3efe6;--c-acc:#f2d54b;--c-tag:#f49ac1;background:var(--c-bg);color:var(--c-ink);border-radius:16px;padding:clamp(24px,7vw,48px);display:flex;flex-direction:column;overflow:hidden;margin:16px 0}
-.card.hibiscus{--c-bg:#7d1238;--c-ink:#fff1f5;--c-acc:#ffd166;--c-tag:#ffc2d6}
-.card.clean{--c-bg:#ffffff;--c-ink:#1b1b1b;--c-acc:#b0154f;--c-tag:#5b6b67;border:1px solid #dfe5e3}
-.card .ct{font:400 clamp(30px,8vw,48px)/1.05 "DM Serif Display",Georgia,serif;text-align:center;margin:0}
-.card .cs{text-align:center;color:var(--c-acc);margin:8px 0 0;font-size:clamp(14px,3.8vw,18px)}
-.card .rule{height:2px;background:var(--c-acc);width:64px;margin:clamp(16px,5vw,28px) auto;opacity:.9}
-.card ul{display:flex;flex-direction:column;gap:clamp(16px,4.5vw,24px)}
-.card li .n{display:flex;justify-content:space-between;gap:12px;font:400 clamp(22px,6vw,30px)/1.1 "DM Serif Display",Georgia,serif}
-.card li .n i{font-style:normal;color:var(--c-acc);font:500 clamp(15px,4vw,20px) Outfit,sans-serif;white-space:nowrap}
-.card li .d{margin:4px 0 0;font-size:clamp(14px,3.8vw,16px);opacity:.9}
-.card li .t{font-size:clamp(12px,3.3vw,14px);color:var(--c-tag);margin-top:2px}
-.card .cf{text-align:center;font-size:clamp(13px,3.4vw,15px);opacity:.85;margin-top:clamp(18px,5vw,28px)}
-.card:fullscreen{border-radius:0;margin:0;padding:6vh 8vw;justify-content:center}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pips i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.22}
+.pips i.on{opacity:1}
+/* the menu card, in the Recharge invitation's look */
+.card{--c-bg:#fcefe6;--c-ink:#5c0d27;--c-title:#f0475f;--c-the:#f5b21f;--c-line:#2b1218;--c-acc:#1fb3b0;--c-name:#5c0d27;--c-tag:#e8731b;--c-spk1:#f5b21f;--c-spk2:#f0475f;position:relative;background:var(--c-bg);color:var(--c-ink);border-radius:18px;padding:30px clamp(20px,6vw,44px) 34px;overflow:hidden;margin:16px 0;box-shadow:inset 0 0 0 6px var(--c-acc),inset 0 0 0 10px var(--c-bg),inset 0 0 0 13px var(--c-the)}
+.card.santa{--c-bg:#f25f5c;--c-ink:#fff8f0;--c-title:#ffa24a;--c-the:#a6e83c;--c-line:#22100f;--c-acc:#1d3fb8;--c-name:#fff8f0;--c-tag:#fff0a3;--c-spk1:#a6e83c;--c-spk2:#fff8f0}
+.card.maroon{--c-bg:#5c0d27;--c-ink:#fcefe6;--c-title:#ff5d73;--c-the:#f5b21f;--c-line:#1b0610;--c-acc:#1fb3b0;--c-name:#fcefe6;--c-tag:#f9b8c4;--c-spk1:#f5b21f;--c-spk2:#ff5d73}
+.card .hdr{text-align:center;position:relative}
+.card .the{font:400 clamp(36px,10vw,56px)/.7 var(--scr);color:var(--c-the);margin:0 0 4px;-webkit-text-stroke:2px var(--c-line);paint-order:stroke fill;text-shadow:2px 3px 0 var(--c-line)}
+.card .ct{font:400 clamp(40px,11.5vw,70px)/.92 var(--disp);color:var(--c-title);margin:0;text-transform:uppercase;letter-spacing:.01em;-webkit-text-stroke:4px var(--c-line);paint-order:stroke fill;text-shadow:3px 5px 0 var(--c-line)}
+.card .hat{display:block;width:clamp(86px,22vw,120px);margin:-6px auto 0;transform:rotate(-6deg)}
+.card .cs{font:400 clamp(20px,5.4vw,28px)/1.1 var(--disp);color:var(--c-acc);margin:10px 0 0;text-transform:uppercase;letter-spacing:.04em}
+.card .wv{font-weight:700;font-size:clamp(13px,3.5vw,15px);letter-spacing:.06em;text-transform:uppercase;margin:6px 0 0}
+.card .sw{display:block;width:150px;height:22px;margin:16px auto 20px}
+.card ul{display:flex;flex-direction:column;gap:clamp(16px,4.5vw,22px);position:relative}
+.card li .n{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 clamp(24px,6.6vw,32px)/1.05 var(--disp);color:var(--c-name);letter-spacing:.01em}
+.card li .n i{font-style:normal;color:var(--c-tag);font:700 clamp(15px,4vw,19px) Outfit,sans-serif;white-space:nowrap}
+.card li .ta{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:20px;background:var(--c-acc);color:#fff;font-weight:700;font-size:clamp(11px,3vw,13px);text-transform:uppercase;letter-spacing:.05em}
+.card li .d{margin:4px 0 0;font-size:clamp(14px,3.8vw,16px);opacity:.92}
+.card li .t{display:flex;gap:10px;align-items:center;font-size:clamp(12px,3.3vw,14px);font-weight:700;color:var(--c-tag);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.card li .t .pips{color:var(--c-title)}
+.card .cf{text-align:center;font-size:clamp(13px,3.4vw,15px);font-weight:600;margin-top:clamp(20px,5vw,28px)}
+.card .spk{position:absolute;font-size:22px;line-height:1;color:var(--c-spk1);-webkit-text-stroke:1.5px var(--c-line);pointer-events:none}
+.card .spk.b{color:var(--c-spk2);font-size:16px}
+.card:fullscreen{border-radius:0;margin:0;padding:6vh 8vw;overflow:auto}
+/* programme, as on the invitation */
+.prog{margin-top:18px;border-radius:12px;overflow:hidden;border:2px solid var(--band);background:#fff;color:#3b0a1b}
+.prog h3{margin:0;background:var(--band);color:#fdf3ec;padding:10px 14px;font:400 20px var(--disp);letter-spacing:.04em}
+.prog li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 14px;border-top:1px dashed #e7c3c9;font-size:14px}
+.prog li b{color:#d23a52;font-weight:600}
+.prog li span{font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.02em}
 /* pour */
 .pour{display:grid;gap:12px}
-.pc{border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.pc>button{width:100%;border:0;border-radius:0;min-height:64px;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--soft);padding:12px 16px}
-.pc>button b{font:400 24px/1.1 "DM Serif Display",Georgia,serif}
-.pc>button span{font-size:13px;color:var(--mute)}
+.pc{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.pc>button{width:100%;border:0;border-radius:0;min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--soft);padding:12px 16px}
+.pc>button b{font:400 26px/1.1 var(--disp);color:var(--band)}
+.pc>button span{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.pc>button .pips{color:var(--acc)}
 .pc .pb{padding:14px 16px;display:none}
 .pc.open .pb{display:block}
-.pc .sw{display:flex;gap:6px;margin-bottom:12px}
-.pc .sw button{flex:1;min-height:40px}
-.pc .sw button[aria-pressed=true]{background:var(--band);color:#f3efe6;border-color:var(--band)}
+.pc .sw2{display:flex;gap:6px;margin-bottom:12px}
+.pc .sw2 button{flex:1;min-height:40px}
+.pc .sw2 button[aria-pressed=true]{background:var(--band);color:#fdf3ec;border-color:var(--band)}
 .pc ul li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:20px}
 .pc ul li b{font-weight:700;white-space:nowrap}
 .pc p{font-size:17px;margin:12px 0 0;white-space:pre-wrap}
+/* taste guide */
+.guide{border:2px solid var(--teal);border-radius:14px;padding:14px 16px;background:#fff}
+.guide h3{font:400 24px var(--disp);color:var(--teal);margin:0 0 6px}
+.guide li{padding:7px 0;border-top:1px dashed var(--line);font-size:15px}
+.guide li b{display:block;color:var(--band)}
 /* drinks editor */
-.drk{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--bg)}
-.drk>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px}
+.drk{border:2px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff}
+.drk>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px}
 .drk>summary::-webkit-details-marker{display:none}
-.drk>summary b{font-size:18px;font-weight:500}
+.drk>summary .no{font:400 22px var(--disp);color:var(--acc);width:1.2em;text-align:center}
+.drk>summary b{font-size:18px;font-weight:600}
 .drk>summary span{display:block;color:var(--mute);font-size:14px}
 .drk>summary em{font-style:normal;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--mute);white-space:nowrap}
 .drk>summary em.on{background:var(--acc);color:#fff}
@@ -102,39 +128,47 @@ ul,ol{list-style:none;margin:0;padding:0}
 .ing span{font-size:14px;color:var(--mute)}
 .ing button{padding:0}
 /* shopping */
-.shop li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.shop li input[type=checkbox]{grid-row:span 2}
-.shop li b{font-weight:500}
-.shop li .q{font-size:13px;color:var(--mute);grid-column:2}
-.shop li .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.shop li .pp{grid-column:3;width:7.5em;min-height:36px;padding:4px 8px;text-align:right;font-size:14px}
+.shop li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.shop li input[type=checkbox]{grid-row:span 3}
+.shop li b{font-weight:600}
+.shop li .q{font-size:13px;color:var(--mute);grid-column:2/4}
+.shop li .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.shop li .c.ok{color:#178a62}
+.shop li .c.short{color:var(--acc)}
+.shop li .ins{grid-column:2/4;display:flex;gap:8px}
+.shop li .ins label{display:flex;gap:6px;align-items:center;font-size:12px}
+.shop li .ins input{width:6.5em;min-height:34px;padding:4px 8px;text-align:right;font-size:14px;margin:0}
 .shop li.got b,.shop li.got .q{text-decoration:line-through;opacity:.6}
 .shop .tot{display:flex;justify-content:space-between;font-size:20px;font-weight:700;padding:14px 0}
 /* prep */
 .bar{display:grid;gap:12px}
-.bar article{border:1px solid var(--line);border-radius:14px;padding:16px}
-.bar .big{font-size:30px;font-weight:700;line-height:1}
+.bar article{border:2px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.bar h3{font:400 24px var(--disp);color:var(--band)}
+.bar .big{font-size:30px;font-weight:700;line-height:1;color:var(--acc)}
 .bar ul li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .bar p{margin:10px 0 0;font-size:15px;white-space:pre-wrap}
 /* sheets */
-dialog{border:0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:90vh}
-dialog::backdrop{background:#0008}
+dialog{border:0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink);max-height:90vh;border-top:6px solid var(--teal)}
+dialog::backdrop{background:#2b0a14aa}
 dialog h2{margin-bottom:6px}
-#qr{display:flex;justify-content:center;padding:16px;background:#fff;border-radius:12px;margin:12px 0}
-#qr img,#qr canvas{width:min(70vw,300px)!important;height:auto!important}
+#qr{display:flex;justify-content:center;padding:16px;background:#fff;border-radius:12px;margin:12px 0;border:3px solid var(--acc2)}
+#qr canvas{width:min(70vw,300px)!important;height:auto!important}
 .link{font-size:12px;word-break:break-all;color:var(--mute);max-height:4.5em;overflow:hidden}
-#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--band);color:#f3efe6;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:92vw;box-shadow:0 6px 20px #0005}
+#toast{position:fixed;left:50%;bottom:calc(var(--navh) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--band);color:#fdf3ec;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:92vw;box-shadow:0 6px 20px #0005;border:2px solid var(--teal)}
 /* guest view */
 body.guest header,body.guest nav.tabs,body.guest main{display:none}
 #guest{display:none;min-height:100vh}
-body.guest #guest{display:block}
-#guest .card{margin:0;border-radius:0;min-height:100vh;justify-content:center;padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+body.guest{background:#fcefe6}
+body.guest #guest{display:block;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+#guest .card{margin:0 auto;max-width:640px;padding-top:calc(34px + env(safe-area-inset-top))}
+#guest .prog{max-width:640px;margin:14px auto 0}
+#guest .hatnote{max-width:640px;margin:14px auto 0;text-align:center;font:400 20px var(--disp);color:#f0475f;letter-spacing:.04em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="hd"><h1 id="ht">Cocktail bar</h1><span class="st" id="st"></span><button id="undo" disabled>Undo</button></div>
+  <div class="hd"><h1 id="ht"><i>The</i>Recharge Bar</h1><span class="st" id="st"></span><button id="undo" disabled>Undo</button></div>
 </header>
 
 <main>
@@ -143,6 +177,8 @@ body.guest #guest{display:block}
       <div class="in">
         <label>Menu title<input id="e-title"></label>
         <label>Line under the title<input id="e-sub"></label>
+        <div class="g2"><label>Date<input id="e-when"></label><label>Place<input id="e-venue"></label></div>
+        <label>Programme, one line each: time | what<textarea id="e-prog" rows="7"></textarea></label>
         <div class="g2">
           <label>Guests<input id="e-guests" type="number" min="1" inputmode="numeric"></label>
           <label>Drinks per guest<input id="e-per" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
@@ -152,10 +188,10 @@ body.guest #guest{display:block}
     </details>
     <h2>On the menu</h2>
     <ul class="picks" id="picks"></ul>
-    <p class="note">Popular drinks get twice the servings of normal ones.</p>
+    <p class="note">Listed from strongest to gentlest (only you see this). Popular drinks get twice the servings of normal ones.</p>
     <div class="card" id="card"></div>
     <div class="g2">
-      <label>Card style<select id="e-style"><option value="night">Night garden</option><option value="hibiscus">Hibiscus</option><option value="clean">Clean white</option></select></label>
+      <label>Card style<select id="e-style"><option value="recharge">Recharge (cream)</option><option value="santa">Santa red</option><option value="maroon">Maroon night</option></select></label>
       <label>Footer line<input id="e-foot"></label>
     </div>
     <label class="chk"><input type="checkbox" id="e-prices"> Show prices on the card</label>
@@ -168,7 +204,7 @@ body.guest #guest{display:block}
 
   <section id="v-pour" hidden>
     <h2>Pour</h2>
-    <p class="note" style="margin-top:-6px">One glass at a time. Tap a drink.</p>
+    <p class="note" style="margin-top:-6px">One glass at a time, strongest first. Tap a drink.</p>
     <div class="pour" id="pour"></div>
   </section>
 
@@ -189,9 +225,9 @@ body.guest #guest{display:block}
       <label>Ice per drink, g<input id="e-ice" type="number" min="0" step="10" inputmode="numeric"></label>
       <label class="chk" style="align-self:end"><input type="checkbox" id="e-cups"> Cups, one per drink</label>
     </div>
-    <p class="note">Tick things off as you buy them. Prices are starting estimates in Uganda shillings; type what you actually pay.</p>
+    <p class="note">"Have" is what is already bought (from the drinks list). The cost is only for what is still missing. Prices are estimates in Uganda shillings; type what you actually pay.</p>
     <ul class="shop" id="shop"></ul>
-    <div class="shop"><div class="tot"><span>Total</span><span id="tot"></span></div></div>
+    <div class="shop"><div class="tot"><span>Still to buy</span><span id="tot"></span></div></div>
     <div class="row"><button id="sharelist" class="pri">Send the list</button><button id="clearticks">Clear ticks</button></div>
     <h3 style="margin-top:28px">Add an ingredient</h3>
     <form id="newi" class="g2">
@@ -200,6 +236,7 @@ body.guest #guest{display:block}
       <label>Pack size<input id="ni-pack" type="number" min="0.01" step="any" required placeholder="1000" inputmode="decimal"></label>
       <label>Pack name<input id="ni-pn" placeholder="1 L bottle"></label>
       <label>Pack price, UGX<input id="ni-price" type="number" min="0" step="100" placeholder="5000" inputmode="numeric"></label>
+      <label>Packs you have<input id="ni-have" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></label>
       <label class="chk" style="align-self:end"><input type="checkbox" id="ni-sp"> This is alcohol</label>
       <button class="pri">Add ingredient</button>
     </form>
@@ -208,6 +245,9 @@ body.guest #guest{display:block}
   <section id="v-prep" hidden>
     <h2>Bar prep</h2>
     <p class="note" style="margin-top:-6px">Totals for the whole party. Make the jugs the evening before and keep them cold; add soda only as you pour.</p>
+    <div class="guide" id="guide"></div>
+    <details class="party" style="margin-top:8px"><summary><div><b>Edit the taste guide</b><span>One line each: heading | advice</span></div><i>Change</i></summary><div class="in"><textarea id="e-guide" rows="9"></textarea></div></details>
+    <h3 style="margin-top:18px">For the whole party</h3>
     <div class="bar" id="barg"></div>
   </section>
 </main>
@@ -235,10 +275,10 @@ body.guest #guest{display:block}
 <script src="qrcode.js"></script>
 <script>
 {
-const SEED={"v":2,"ts":0,"event":{"title":"End of year party","sub":"Tonight's cocktails","foot":"Every drink can be made without alcohol. Just ask.","guests":40,"per":3,"af":30,"style":"night","prices":false,"ice":150,"cups":true},"items":[{"id":"waragi","name":"Uganda Waragi","unit":"ml","pack":750,"pn":"750 ml bottle","price":28000,"sp":true},{"id":"rum","name":"White rum","unit":"ml","pack":750,"pn":"750 ml bottle","price":45000,"sp":true},{"id":"passion","name":"Passion fruits","unit":"pc","pack":10,"pn":"heap of 10","price":3000},{"id":"lime","name":"Limes","unit":"pc","pack":10,"pn":"heap of 10","price":2000},{"id":"sugar","name":"Sugar","unit":"g","pack":1000,"pn":"1 kg bag","price":5000},{"id":"soda","name":"Soda water or Sprite","unit":"ml","pack":2000,"pn":"2 L bottle","price":6000},{"id":"stoney","name":"Stoney Tangawizi","unit":"ml","pack":2000,"pn":"2 L bottle","price":6500},{"id":"hibiscus","name":"Dried hibiscus flowers","unit":"g","pack":100,"pn":"100 g pack","price":3000},{"id":"ginger","name":"Fresh ginger","unit":"g","pack":250,"pn":"250 g","price":2000},{"id":"pineapple","name":"Pineapples","unit":"pc","pack":1,"pn":"each","price":5000},{"id":"lemongrass","name":"Lemongrass","unit":"pc","pack":10,"pn":"bunch of 10 stalks","price":1000},{"id":"mint","name":"Mint leaves","unit":"pc","pack":40,"pn":"bunch, about 40 leaves","price":1000},{"id":"watermelon","name":"Watermelons","unit":"pc","pack":1,"pn":"each","price":8000},{"id":"honey","name":"Honey","unit":"g","pack":500,"pn":"500 g jar","price":12000},{"id":"ice","name":"Ice","unit":"g","pack":5000,"pn":"5 kg bag","price":10000},{"id":"cups","name":"Disposable cups","unit":"pc","pack":50,"pn":"pack of 50","price":8000}],"drinks":[{"id":"d1","name":"Passion fruit fizz","desc":"Fresh passion fruit, lime and Uganda Waragi, topped with soda.","on":true,"w":2,"mock":true,"af":false,"price":"","method":"Base the night before: scoop the passion fruit pulp, press it through a sieve, add the lime juice, the sugar dissolved in an equal amount of warm water, and about 60 ml cold water per serving. Chill.\nTo serve: ice, 45 ml Waragi, 120 ml base, top with soda, mint leaf. Without alcohol: skip the Waragi and add more soda.","ing":[{"i":"waragi","q":45},{"i":"passion","q":1.5},{"i":"lime","q":0.5},{"i":"sugar","q":10},{"i":"soda","q":60},{"i":"mint","q":1}]},{"id":"d2","name":"Hibiscus ginger punch","desc":"Chilled hibiscus tea with ginger, lime and a splash of Waragi.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"Simmer the hibiscus and sliced ginger in water (about 130 ml per serving) for 10 minutes, steep 20 minutes more, strain. Stir in the sugar and lime juice, chill. A cinnamon stick in the jug is a nice touch.\nTo serve: ice, 45 ml Waragi, fill with punch. Without alcohol: punch alone.","ing":[{"i":"waragi","q":45},{"i":"hibiscus","q":2},{"i":"ginger","q":4},{"i":"sugar","q":13},{"i":"lime","q":0.2}]},{"id":"d3","name":"Pineapple lemongrass cooler","desc":"Fresh pineapple and lemongrass syrup with white rum.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"Blend the pineapples with a little water and strain. For the syrup, simmer bruised lemongrass with the sugar and an equal amount of water for 10 minutes, cool and strain. Mix juice, syrup and lime juice.\nTo serve: ice, 45 ml rum, 120 ml cooler. Without alcohol: cooler alone, topped with a little soda if you like.","ing":[{"i":"rum","q":45},{"i":"pineapple","q":0.2},{"i":"lemongrass","q":0.4},{"i":"sugar","q":13},{"i":"lime","q":0.2}]},{"id":"d4","name":"Kampala mule","desc":"Waragi, lime and fiery Stoney Tangawizi over ice.","on":true,"w":2,"mock":true,"af":false,"price":"","method":"No prep. Ice, 45 ml Waragi, a squeeze of lime, top with Stoney, lime wedge and a mint leaf. Without alcohol: Stoney, lime and mint.","ing":[{"i":"waragi","q":45},{"i":"stoney","q":150},{"i":"lime","q":0.3},{"i":"mint","q":1}]},{"id":"d5","name":"Waragi dawa","desc":"Lime and honey muddled with Waragi. Stir before you sip.","on":false,"w":1,"mock":false,"af":false,"price":"","method":"Made one at a time. Cut a lime into wedges, drop them in the glass with a teaspoon of sugar and a spoon of honey, press with a muddler, add crushed ice and 50 ml Waragi. Serve with the honey stick or a spoon for stirring.","ing":[{"i":"waragi","q":50},{"i":"lime","q":1},{"i":"honey","q":10},{"i":"sugar","q":5}]},{"id":"d6","name":"Watermelon mint cooler","desc":"Blended watermelon, mint and lime, topped with soda. No alcohol.","on":false,"w":1,"mock":false,"af":true,"price":"","method":"Blend the watermelon flesh with the mint and lime juice, strain, sweeten with the sugar dissolved in a little warm water. Chill.\nTo serve: ice, 150 ml cooler, top with soda.","ing":[{"i":"watermelon","q":0.08},{"i":"lime","q":0.3},{"i":"mint","q":3},{"i":"sugar","q":5},{"i":"soda","q":50}]}]};
+const SEED={"v":3,"ts":0,"event":{"title":"The End of Year Recharge","sub":"ICS cocktail bar","when":"17 Dec 2026","venue":"Silver Hills Leisure Park, Kanyanya","foot":"Every cocktail can be made without alcohol. Just ask the bar.","guests":40,"per":3,"af":30,"style":"recharge","prices":false,"strength":false,"ice":150,"cups":true,"prog":"8:30 AM | Breakfast on arrival\n9:30 AM | Team building\n12 PM | Refresh\n1 PM | Lunch\n2:30 PM | Gift exchange\n5 PM | Cake and speech\n5:20 PM, paka last | Quiz, beer pong, karaoke, BBQ and other games","guide":"Sour drinks | Fresh lime and sugar syrup, about 1 part syrup to 2 parts lime. Third Floor, Silent Banners and Queen Bees.\nSweet drinks | Berry Blast, mango and Vanny juice. Latecomers, Muyiribi and Buddies.\nLight drinks | Wine with Sprite and lime. Return on Investment.\nVodka goes with | Berry Blast, Sprite or fresh lime.\nWhite rum goes with | Mango, pineapple and Vanny juice.\nWaragi Premium (gin) goes with | Lime, Sprite, Berry Blast or mango.\nWaragi Lemon & Ginger goes with | Stoney and lime, or wine punch.\nWine goes with | Fanta orange and Vanny juice in a punch, or Sprite in a spritzer.\nSugar syrup | Stir 1 kg sugar into 1 litre of hot water until clear, cool and bottle. Makes about 1.6 litres.\nSoda cartons | The list says 10 cartons. For these drinks ask for about 5 Sprite, 3 Stoney and 2 Fanta orange."},"items":[{"id":"wug_p","name":"Uganda Waragi Premium (gin)","unit":"ml","pack":750,"pn":"750 ml bottle","price":28000,"sp":true,"abv":40,"have":4},{"id":"wug_lg","name":"Uganda Waragi Lemon & Ginger (gin)","unit":"ml","pack":750,"pn":"750 ml bottle","price":30000,"sp":true,"abv":40,"have":2},{"id":"vodka","name":"Vodka","unit":"ml","pack":750,"pn":"750 ml bottle","price":35000,"sp":true,"abv":40,"have":1},{"id":"rum","name":"White rum","unit":"ml","pack":750,"pn":"750 ml bottle","price":45000,"sp":true,"abv":40,"have":2},{"id":"wine","name":"Wine","unit":"ml","pack":1000,"pn":"1 L","price":25000,"sp":true,"abv":12,"have":10},{"id":"beer","name":"Beer","unit":"ml","pack":12500,"pn":"crate of 25 × 500 ml","price":85000,"sp":true,"abv":5,"have":1},{"id":"vanny","name":"Vanny juice","unit":"ml","pack":1000,"pn":"1 L","price":6000,"have":40},{"id":"mm_berry","name":"Minute Maid Berry Blast","unit":"ml","pack":1000,"pn":"1 L bottle","price":9000,"have":3},{"id":"mm_mango","name":"Minute Maid Mango","unit":"ml","pack":1000,"pn":"1 L bottle","price":9000,"have":2},{"id":"sprite","name":"Sprite","unit":"ml","pack":7200,"pn":"carton of 24 × 300 ml","price":24000,"have":5},{"id":"stoney","name":"Stoney Tangawizi","unit":"ml","pack":7200,"pn":"carton of 24 × 300 ml","price":24000,"have":3},{"id":"fanta","name":"Fanta Orange","unit":"ml","pack":7200,"pn":"carton of 24 × 300 ml","price":24000,"have":2},{"id":"lime","name":"Limes","unit":"pc","pack":10,"pn":"heap of 10","price":2000,"have":0},{"id":"sugar","name":"Sugar (for syrup)","unit":"g","pack":1000,"pn":"1 kg bag","price":5000,"have":0},{"id":"mint","name":"Mint leaves","unit":"pc","pack":40,"pn":"bunch, about 40 leaves","price":1000,"have":0},{"id":"pineapple","name":"Pineapples","unit":"pc","pack":1,"pn":"each","price":5000,"have":0},{"id":"ice","name":"Ice","unit":"g","pack":5000,"pn":"5 kg bag","price":10000,"have":0},{"id":"cups","name":"Disposable cups","unit":"pc","pack":50,"pn":"pack of 50","price":8000,"have":0}],"drinks":[{"id":"c1","name":"Third Floor","desc":"Vodka, white rum and Waragi Premium shaken sour with fresh lime and a little sugar.","on":true,"w":1,"mock":false,"af":false,"price":"","method":"Made one at a time, short glass.\nTo serve: ice, 30 ml vodka, 30 ml rum, 30 ml Waragi Premium, juice of half a lime, 15 ml sugar syrup. Shake or stir hard, top with a splash of Sprite, lime wheel.","ing":[{"i":"vodka","q":30},{"i":"rum","q":30},{"i":"wug_p","q":30},{"i":"lime","q":0.5},{"i":"sugar","q":10},{"i":"sprite","q":30}],"taste":"Sour · lime"},{"id":"c2","name":"Latecomers","desc":"Waragi Premium and vodka with Berry Blast and Sprite. Sweet and fizzy.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"No prep.\nTo serve: ice, 45 ml Waragi Premium, 15 ml vodka, 90 ml Berry Blast, top with Sprite, lime wedge. Without alcohol: Berry Blast and Sprite.","ing":[{"i":"wug_p","q":45},{"i":"vodka","q":15},{"i":"mm_berry","q":90},{"i":"sprite","q":60},{"i":"lime","q":0.15}],"taste":"Sweet · berry"},{"id":"c3","name":"Muyiribi","desc":"Rum and Waragi Premium with mango and Vanny juice, a squeeze of lime and a Berry Blast sunset.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"No prep.\nTo serve: ice, 30 ml rum, 15 ml Waragi Premium, 90 ml mango, 40 ml Vanny juice, squeeze of lime, stir, then pour 20 ml Berry Blast slowly down the side so it sinks. Without alcohol: skip the spirits.","ing":[{"i":"rum","q":30},{"i":"wug_p","q":15},{"i":"mm_mango","q":90},{"i":"vanny","q":40},{"i":"lime","q":0.15},{"i":"mm_berry","q":20}],"taste":"Sweet · tropical"},{"id":"c4","name":"Buddies","desc":"Wine and Vanny juice punch with Fanta orange, pineapple and a kick of Lemon & Ginger. Made for sharing.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"Make the jug before the afternoon: for every 10 glasses, 900 ml wine, 150 ml Waragi Lemon & Ginger, 900 ml Vanny juice and one pineapple in small pieces. Keep cold.\nTo serve: ice, fill with punch, top with 40 ml Fanta. Without alcohol: Vanny juice, pineapple and Fanta.","ing":[{"i":"wine","q":90},{"i":"wug_lg","q":15},{"i":"vanny","q":90},{"i":"fanta","q":40},{"i":"pineapple","q":0.1}],"taste":"Fruity punch"},{"id":"c5","name":"Silent Banners","desc":"Waragi Lemon & Ginger with fiery Stoney, fresh lime and mint. Sharp and refreshing.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"No prep.\nTo serve: ice, 30 ml Waragi Lemon & Ginger, juice of a quarter lime, fill with Stoney (about 150 ml), mint leaf. Without alcohol: Stoney, lime and mint.","ing":[{"i":"wug_lg","q":30},{"i":"lime","q":0.3},{"i":"stoney","q":150},{"i":"mint","q":1}],"taste":"Sour · ginger"},{"id":"c6","name":"Return on Investment","desc":"Wine spritzer with Sprite and a slice of lime. Easy all evening.","on":true,"w":1,"mock":true,"af":false,"price":"","method":"No prep.\nTo serve: ice, 90 ml wine, top with 90 ml Sprite, lime slice. Without alcohol: Vanny juice instead of wine.","ing":[{"i":"wine","q":90},{"i":"sprite","q":90},{"i":"lime","q":0.1}],"taste":"Light · dry · fizzy"},{"id":"c7","name":"Queen Bees","desc":"Mango and Vanny juice with fresh lime, Sprite and mint. No alcohol.","on":true,"w":1,"mock":false,"af":true,"price":"","method":"No prep.\nTo serve: ice, 80 ml mango, 60 ml Vanny juice, juice of a quarter lime, 10 ml sugar syrup, top with Sprite, mint leaf.","ing":[{"i":"mm_mango","q":80},{"i":"vanny","q":60},{"i":"lime","q":0.25},{"i":"sugar","q":6},{"i":"sprite","q":60},{"i":"mint","q":2}],"taste":"Sweet & sour"}]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LK='bar.data',TK='bar.ticks';
+const LK='recharge.data',TK='recharge.ticks';
 const ugx=n=>'UGX '+Math.round(n).toLocaleString('en-US');
 let toastT;function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms||3500)}
 function fq(q,u){
@@ -262,16 +302,23 @@ async function packMenu(m){const raw=new TextEncoder().encode(JSON.stringify(m))
   return 'j'+b64u.enc(raw)}
 async function unpackMenu(s){const k=s[0],b=b64u.dec(s.slice(1));
   const txt=k==='z'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);return JSON.parse(txt)}
+const HAT='<svg class="hat" viewBox="0 0 130 84" aria-hidden="true"><path d="M18 58C30 24 66 4 98 16c12 4 20 16 18 30-12-10-30-12-46-4-16 8-32 14-52 16z" fill="#e2262f" stroke="#2b1218" stroke-width="5" stroke-linejoin="round"/><path d="M8 56c24-8 52-12 76-12 10 0 14 6 12 14-2 8-10 12-20 12-24 0-46 4-64 8-10 2-14-16-4-22z" fill="#fff" stroke="#2b1218" stroke-width="5" stroke-linejoin="round"/><circle cx="114" cy="52" r="11" fill="#fff" stroke="#2b1218" stroke-width="5"/><path d="M40 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#f5b21f"/></svg>';
+const SWOOSH='<svg class="sw" viewBox="0 0 150 22" aria-hidden="true"><path d="M5 13C30 3 50 21 75 12S120 3 145 11" fill="none" stroke="var(--c-acc)" stroke-width="7" stroke-linecap="round"/></svg>';
+const pips=k=>'<span class="pips" aria-label="Strength '+k+' of 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=k?'on':'')+'"></i>').join('')+'</span>';
+function splitTitle(t){t=String(t||'');const m=t.match(/^\s*the\s+(.+)$/i);return m?['The',m[1]]:['',t]}
 function cardHTML(m){
-  return '<p class="ct">'+esc(m.t)+'</p>'+(m.s?'<p class="cs">'+esc(m.s)+'</p>':'')+'<div class="rule"></div><ul>'+
-    (m.d.length?m.d.map(([n,d,p,f])=>'<li><div class="n"><span>'+esc(n)+'</span>'+(p?'<i>'+esc(p)+'</i>':'')+'</div>'+(d?'<p class="d">'+esc(d)+'</p>':'')+(f===2?'<div class="t">Alcohol free</div>':f===1?'<div class="t">Also without alcohol</div>':'')+'</li>').join(''):'<li><p class="d">Tick some drinks to put them on the menu.</p></li>')+
+  const [the,rest]=splitTitle(m.t);
+  const spk=[[5,4,''],[90,5,'b'],[93,14,''],[3,13,'b'],[94.5,50,'b'],[2.5,72,''],[94,96,'']].map(([x,y,c])=>'<span class="spk '+c+'" style="left:'+x+'%;top:'+y+'%">✦</span>').join('');
+  return spk+'<div class="hdr">'+(the?'<p class="the">'+esc(the)+'</p>':'')+'<p class="ct">'+esc(rest)+'</p>'+HAT+(m.s?'<p class="cs">'+esc(m.s)+'</p>':'')+((m.w||m.v)?'<p class="wv">'+esc([m.w,m.v].filter(Boolean).join(' · '))+'</p>':'')+SWOOSH+'</div><ul>'+
+    (m.d.length?m.d.map(([n,d,p,f,k,ta])=>'<li><div class="n"><span>'+esc(n)+'</span>'+(p?'<i>'+esc(p)+'</i>':'')+'</div>'+(ta?'<div class="ta">'+esc(ta)+'</div>':'')+(d?'<p class="d">'+esc(d)+'</p>':'')+((m.k&&k)||f?'<div class="t">'+(m.k&&k?pips(k):'')+(f===2?'<span>No alcohol</span>':f===1?'<span>Also without alcohol</span>':'')+'</div>':'')+'</li>').join(''):'<li><p class="d">Tick some drinks to put them on the menu.</p></li>')+
     '</ul>'+(m.f?'<p class="cf">'+esc(m.f)+'</p>':'');
 }
+function progHTML(p){return p&&p.length?'<div class="prog"><h3>Programme</h3><ul>'+p.map(([t,a])=>'<li><b>'+esc(t)+'</b><span>'+esc(a)+'</span></li>').join('')+'</ul></div>':''}
+const STY=['recharge','santa','maroon'];
 const gm=location.hash.match(/^#g=([zj][\w-]+)$/);
 if(gm){
   document.body.classList.add('guest');
-  unpackMenu(gm[1]).then(m=>{document.title=m.t||'Menu';$('guest').innerHTML='<div class="card '+esc(m.st||'night')+'">'+cardHTML(m)+'</div>';
-    document.querySelector('meta[name=theme-color]').content=({night:'#12332b',hibiscus:'#7d1238',clean:'#ffffff'})[m.st]||'#12332b'})
+  unpackMenu(gm[1]).then(m=>{document.title=m.t||'Menu';$('guest').innerHTML='<div class="card '+esc(STY.includes(m.st)?m.st:'recharge')+'">'+cardHTML(m)+'</div>'+progHTML(m.p)+'<p class="hatnote">Carry a Santa hat</p>'})
   .catch(()=>{$('guest').innerHTML='<div class="card"><p class="ct">Menu</p><p class="cs">This link is incomplete. Ask the bar to share it again.</p></div>'});
 }
 
@@ -279,6 +326,7 @@ if(gm){
 let S,hist=[],openD=new Set(),openP=new Set(),noAlc={},ticks={};
 try{S=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
 if(!S||!Array.isArray(S.drinks))S=JSON.parse(JSON.stringify(SEED));
+if(!STY.includes(S.event.style))S.event.style='recharge';
 try{ticks=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
 const item=id=>S.items.find(x=>x.id===id);
 function persist(){S.ts=Date.now();try{localStorage.setItem(LK,JSON.stringify(S));$('st').textContent='Saved on this phone'}catch(e){$('st').textContent='Not saved: phone storage is full'}}
@@ -301,19 +349,22 @@ function plan(){
   }
   if(+E.ice>0)tot.ice=(tot.ice||0)+total*(+E.ice);
   if(E.cups)tot.cups=(tot.cups||0)+total;
-  const rows=Object.entries(tot).map(([id,q])=>{const it=item(id);if(!it)return null;const packs=Math.ceil(q/(+it.pack||1)-1e-9);return{it,q,packs,cost:packs*(+it.price||0)}}).filter(Boolean)
-    .sort((a,b)=>(b.it.sp?1:0)-(a.it.sp?1:0)||b.cost-a.cost);
+  const rows=Object.entries(tot).map(([id,q])=>{const it=item(id);if(!it)return null;const packs=Math.ceil(q/(+it.pack||1)-1e-9),have=Math.max(0,+it.have||0),buy=Math.max(0,packs-have);return{it,q,packs,have,buy,cost:buy*(+it.price||0)}}).filter(Boolean)
+    .sort((a,b)=>(b.buy?1:0)-(a.buy?1:0)||(b.it.sp?1:0)-(a.it.sp?1:0)||b.cost-a.cost);
   return{total,per,rows,cost:rows.reduce((a,r)=>a+r.cost,0),on};
 }
-function menuData(){const E=S.event;return{t:E.title,s:E.sub,f:E.foot,st:E.style||'night',d:S.drinks.filter(d=>d.on).map(d=>[d.name,d.desc,E.prices&&d.price?d.price:'',d.af?2:d.mock?1:0])}}
+/* strength: pure alcohol in one glass, shown as 1 to 5 dots against the strongest drink on the menu */
+const alc=d=>d.af?0:d.ing.reduce((a,g)=>{const it=item(g.i);return a+(it&&it.sp?(+g.q||0)*(it.abv!=null?+it.abv:40)/100:0)},0);
+function strengths(){const on=S.drinks.filter(d=>d.on),mx=Math.max(0,...on.map(alc)),k={};for(const d of S.drinks){const a=alc(d);k[d.id]=a>0&&mx>0?Math.max(1,Math.ceil(a/mx*5)):0}return k}
+function parseProg(s){return String(s||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]||x[1]).map(x=>[x[0]||'',x.slice(1).join(' | ')])}
+function menuData(){const E=S.event,K=strengths();return{t:E.title,s:E.sub,w:E.when,v:E.venue,f:E.foot,st:E.style||'recharge',k:0,p:parseProg(E.prog),d:S.drinks.filter(d=>d.on).map(d=>[d.name,d.desc,E.prices&&d.price?d.price:'',d.af?2:d.mock?1:0,0,d.taste||''])}}
 
 function render(){
   const P=plan(),E=S.event;
-  $('ht').textContent='Cocktail bar';
-  $('psum').textContent=(E.title||'Party')+' · '+(+E.guests||0)+' guests · '+(+E.per||0)+' drinks each';
+  $('psum').textContent=[E.when,(+E.guests||0)+' guests',(+E.per||0)+' drinks each'].filter(Boolean).join(' · ');
   const spirit=P.rows.filter(r=>r.it.sp).reduce((a,r)=>a+r.packs,0);
-  $('sum').innerHTML=[['Drinks to serve',P.total.toLocaleString('en-US')],['Bottles of spirit',spirit],['Estimated cost',ugx(P.cost)],['Per guest',ugx(P.cost/Math.max(1,+E.guests||1))]].map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('');
-  renderPicks(P);const c=$('card');c.className='card '+(E.style||'night');c.innerHTML=cardHTML(menuData());
+  $('sum').innerHTML=[['Drinks to serve',P.total.toLocaleString('en-US')],['Bottles and crates needed',spirit],['Still to buy',ugx(P.cost)],['Items short',P.rows.filter(r=>r.buy).length]].map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('');
+  renderPicks(P);const c=$('card');c.className='card '+(E.style||'recharge');c.innerHTML=cardHTML(menuData());
   renderPour(P);renderDrinks();renderShop(P);renderPrep(P);
 }
 const wTxt={1:'Normal',2:'Popular',0.5:'Less popular'};
@@ -322,13 +373,13 @@ function renderPicks(P){
   $('picks').innerHTML=S.drinks.map(d=>'<li><input type="checkbox" data-on="'+esc(d.id)+'"'+(d.on?' checked':'')+' aria-label="Put '+esc(d.name)+' on the menu"><div><b>'+esc(d.name)+'</b><span>'+(d.on?'About '+(sv[d.id]||0)+' servings':'Not on the menu')+(d.af?', no alcohol':'')+'</span></div><select data-w="'+esc(d.id)+'" aria-label="Popularity of '+esc(d.name)+'"'+(d.on?'':' disabled')+'>'+[0.5,1,2].map(w=>'<option value="'+w+'"'+(+d.w===w?' selected':'')+'>'+wTxt[w]+'</option>').join('')+'</select></li>').join('');
 }
 function renderPour(){
-  const on=S.drinks.filter(d=>d.on);
+  const on=S.drinks.filter(d=>d.on),K=strengths();
   $('pour').innerHTML=on.length?on.map(d=>{
     const na=d.af||!!noAlc[d.id],canNA=d.mock&&!d.af;
     const lines=d.ing.map(g=>{const it=item(g.i);if(!it||!(+g.q>0))return'';if(na&&it.sp)return'';return '<li><span>'+esc(it.name)+'</span><b>'+esc(fqOne(+g.q,it.unit))+'</b></li>'}).join('');
     const serve=(d.method||'').split('\n').find(l=>/^to serve/i.test(l))||'',rest=(d.method||'').replace(serve,'').trim();
-    return '<div class="pc'+(openP.has(d.id)?' open':'')+'" data-p="'+esc(d.id)+'"><button data-po aria-expanded="'+openP.has(d.id)+'"><b>'+esc(d.name)+'</b><span>'+(d.af?'No alcohol':na?'Without alcohol':'')+'</span></button><div class="pb">'+
-      (canNA?'<div class="sw"><button data-na="0" aria-pressed="'+!na+'">With alcohol</button><button data-na="1" aria-pressed="'+na+'">Without</button></div>':'')+
+    return '<div class="pc'+(openP.has(d.id)?' open':'')+'" data-p="'+esc(d.id)+'"><button data-po aria-expanded="'+openP.has(d.id)+'"><b>'+esc(d.name)+(d.taste?'<small style="display:block;font:600 13px Outfit,sans-serif;color:var(--teal);text-transform:uppercase;letter-spacing:.05em">'+esc(d.taste)+'</small>':'')+'</b><span>'+(d.af?'No alcohol':na?'Without alcohol':pips(K[d.id]))+'</span></button><div class="pb">'+
+      (canNA?'<div class="sw2"><button data-na="0" aria-pressed="'+!na+'">With alcohol</button><button data-na="1" aria-pressed="'+na+'">Without</button></div>':'')+
       '<ul>'+lines+'</ul>'+(serve?'<p><b>'+esc(serve)+'</b></p>':'')+(rest?'<p class="note" style="font-size:15px">'+esc(rest)+'</p>':'')+'</div></div>'}).join(''):'<p class="note">Tick some drinks on the Menu tab first.</p>';
 }
 $('pour').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;const id=c.dataset.p;
@@ -337,24 +388,29 @@ $('pour').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!
 function renderDrinks(){
   $('drk').innerHTML=S.drinks.map(d=>{
     const opts=S.items.map(it=>'<option value="'+esc(it.id)+'">'+esc(it.name)+'</option>').join('');
-    return '<details class="drk" data-d="'+esc(d.id)+'"'+(openD.has(d.id)?' open':'')+'><summary><div><b>'+esc(d.name||'New drink')+'</b><span>'+esc(d.desc||'No menu line yet')+'</span></div><em class="'+(d.on?'on':'')+'">'+(d.on?'On the menu':'Off')+'</em></summary><div class="ed">'+
-    '<label>Name<input data-f="name" value="'+esc(d.name)+'"></label><label>Menu line<input data-f="desc" value="'+esc(d.desc)+'"></label><label>Price on the card, optional<input data-f="price" value="'+esc(d.price)+'" placeholder="UGX 10,000"></label>'+
+    return '<details class="drk" data-d="'+esc(d.id)+'"'+(openD.has(d.id)?' open':'')+'><summary><span class="no">'+(S.drinks.indexOf(d)+1)+'</span><div><b>'+esc(d.name||'New drink')+'</b><span>'+esc(d.desc||'No menu line yet')+'</span></div><em class="'+(d.on?'on':'')+'">'+(d.on?'On the menu':'Off')+'</em></summary><div class="ed">'+
+    '<label>Name<input data-f="name" value="'+esc(d.name)+'"></label><label>Taste, for example Sour · lime<input data-f="taste" value="'+esc(d.taste||'')+'"></label><label>Menu line<input data-f="desc" value="'+esc(d.desc)+'"></label><label>Price on the card, optional<input data-f="price" value="'+esc(d.price)+'" placeholder="UGX 10,000"></label>'+
     '<div><label class="chk"><input type="checkbox" data-f="on"'+(d.on?' checked':'')+'> On the menu</label><label class="chk"><input type="checkbox" data-f="mock"'+(d.mock?' checked':'')+(d.af?' disabled':'')+'> Can be made without alcohol</label><label class="chk"><input type="checkbox" data-f="af"'+(d.af?' checked':'')+'> Never has alcohol</label></div>'+
     '<div><h3>Ingredients for one serving</h3>'+d.ing.map((g,k)=>{const it=item(g.i);return '<div class="ing"><select data-ii="'+k+'" aria-label="Ingredient">'+opts.replace('value="'+esc(g.i)+'"','value="'+esc(g.i)+'" selected')+'</select><input type="number" step="any" min="0" inputmode="decimal" data-iq="'+k+'" value="'+esc(g.q)+'" aria-label="Amount"><span>'+esc(unitTxt(it?.unit||''))+'</span><button data-ix="'+k+'" aria-label="Remove ingredient">×</button></div>'}).join('')+
     '<button data-ia>Add ingredient</button></div>'+
     '<label>How to make it<textarea data-f="method">'+esc(d.method)+'</textarea></label>'+
-    '<div class="row"><button data-dup>Duplicate</button><button data-del>Delete drink</button></div></div></details>'}).join('');
+    '<div class="row"><button data-up>Move up</button><button data-dn>Move down</button><button data-dup>Duplicate</button><button data-del>Delete drink</button></div></div></details>'}).join('');
 }
 function renderShop(P){
-  $('shop').innerHTML=P.rows.length?P.rows.map(r=>{const k=r.it.id,got=!!ticks[k];return '<li class="'+(got?'got':'')+'"><input type="checkbox" data-tk="'+esc(k)+'"'+(got?' checked':'')+' aria-label="Bought '+esc(r.it.name)+'"><b>'+esc(r.it.name)+'</b><span class="c">'+esc(ugx(r.cost))+'</span><span class="q">'+r.packs+' × '+esc(r.it.pn)+' · need '+esc(fq(r.q,r.it.unit))+'</span><input class="pp" type="number" min="0" step="100" inputmode="numeric" data-pp="'+esc(k)+'" value="'+esc(r.it.price)+'" aria-label="Pack price for '+esc(r.it.name)+', UGX"></li>'}).join(''):'<li><span></span><span class="note">Put some drinks on the menu to see what to buy.</span></li>';
+  $('shop').innerHTML=P.rows.length?P.rows.map(r=>{const k=r.it.id,got=!!ticks[k];
+    return '<li class="'+(got?'got':'')+'"><input type="checkbox" data-tk="'+esc(k)+'"'+(got?' checked':'')+' aria-label="Bought '+esc(r.it.name)+'"><b>'+esc(r.it.name)+'</b>'+
+    (r.buy?'<span class="c short">Buy '+r.buy+' · '+esc(ugx(r.cost))+'</span>':'<span class="c ok">Have enough</span>')+
+    '<span class="q">Need '+r.packs+' × '+esc(r.it.pn)+' ('+esc(fq(r.q,r.it.unit))+')'+(r.have?' · have '+r.have:'')+'</span>'+
+    '<span class="ins"><label>Have<input type="number" min="0" step="1" inputmode="numeric" data-hv="'+esc(k)+'" value="'+esc(+r.it.have||0)+'"></label><label>Price<input type="number" min="0" step="100" inputmode="numeric" data-pp="'+esc(k)+'" value="'+esc(r.it.price)+'"></label></span></li>'}).join(''):'<li><span></span><span class="note">Put some drinks on the menu to see what to buy.</span></li>';
   $('tot').textContent=ugx(P.cost);
 }
-function renderPrep(P){
+function renderGuide(){$('guide').innerHTML='<h3>Taste guide</h3><ul>'+parseProg(S.event.guide).map(([a,b])=>'<li><b>'+esc(a)+'</b><span>'+esc(b)+'</span></li>').join('')+'</ul>'}
+function renderPrep(P){renderGuide();
   $('barg').innerHTML=P.per.length?P.per.map(p=>'<article><h3>'+esc(p.d.name)+'</h3><div class="big">'+p.serv+'</div><div class="note">servings'+(p.noAlc&&!p.d.af?', about '+p.noAlc+' of them without alcohol':'')+'</div><ul style="margin-top:12px">'+p.need.map(n=>'<li><span>'+esc(n.it.name)+'</span><span>'+esc(fq(n.q,n.it.unit))+'</span></li>').join('')+'</ul>'+(p.d.method?'<p>'+esc(p.d.method)+'</p>':'')+'</article>').join(''):'<p class="note">Put some drinks on the menu first.</p>';
 }
 
 /* ---------- party fields ---------- */
-const EF={title:'e-title',sub:'e-sub',guests:'e-guests',per:'e-per',af:'e-af',style:'e-style',foot:'e-foot',ice:'e-ice'};
+const EF={title:'e-title',sub:'e-sub',when:'e-when',venue:'e-venue',prog:'e-prog',guide:'e-guide',guests:'e-guests',per:'e-per',af:'e-af',style:'e-style',foot:'e-foot',ice:'e-ice'};
 function fillEvent(){for(const[k,id]of Object.entries(EF))$(id).value=S.event[k]??'';$('e-prices').checked=!!S.event.prices;$('e-cups').checked=!!S.event.cups}
 for(const[k,id]of Object.entries(EF)){
   let before=null;
@@ -390,19 +446,21 @@ $('drk').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=dOf(b);if(!d)return;
   if(b.dataset.ix!=null)edit(()=>d.ing.splice(+b.dataset.ix,1));
   else if(b.hasAttribute('data-ia'))edit(()=>d.ing.push({i:S.items[0].id,q:0}));
+  else if(b.hasAttribute('data-up')||b.hasAttribute('data-dn')){const i=S.drinks.indexOf(d),j=i+(b.hasAttribute('data-up')?-1:1);if(j<0||j>=S.drinks.length)return;edit(()=>{S.drinks.splice(i,1);S.drinks.splice(j,0,d)})}
   else if(b.hasAttribute('data-dup')){const n=JSON.parse(JSON.stringify(d));n.id='d'+Date.now();n.name=d.name+' copy';n.on=false;openD.add(n.id);edit(()=>S.drinks.splice(S.drinks.indexOf(d)+1,0,n))}
   else if(b.hasAttribute('data-del')){edit(()=>S.drinks.splice(S.drinks.indexOf(d),1));toast('Drink deleted. Undo brings it back.')}
 });
-$('add').onclick=()=>{const id='d'+Date.now();openD.add(id);edit(()=>S.drinks.push({id,name:'New drink',desc:'',on:true,w:1,mock:true,af:false,price:'',method:'',ing:[{i:S.items[0].id,q:45}]}));requestAnimationFrame(()=>{const el=document.querySelector('[data-d="'+id+'"] input');el?.focus();el?.select()})};
+$('add').onclick=()=>{const id='d'+Date.now();openD.add(id);edit(()=>S.drinks.push({id,name:'New drink',desc:'',on:true,w:1,mock:true,af:false,price:'',method:'',taste:'',ing:[{i:S.items[0].id,q:45}]}));requestAnimationFrame(()=>{const el=document.querySelector('[data-d="'+id+'"] input');el?.focus();el?.select()})};
 
 /* ---------- shopping ---------- */
 $('shop').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tk){ticks[t.dataset.tk]=t.checked;try{localStorage.setItem(TK,JSON.stringify(ticks))}catch(x){}t.closest('li').classList.toggle('got',t.checked);return}
-  if(t.dataset.pp)edit(()=>item(t.dataset.pp).price=+t.value||0)});
+  if(t.dataset.pp)edit(()=>item(t.dataset.pp).price=+t.value||0);
+  if(t.dataset.hv)edit(()=>item(t.dataset.hv).have=Math.max(0,Math.round(+t.value||0)))});
 $('clearticks').onclick=()=>{ticks={};try{localStorage.setItem(TK,'{}')}catch(x){}renderShop(plan())};
 $('newi').addEventListener('submit',e=>{
   e.preventDefault();const name=$('ni-name').value.trim();const pack=+$('ni-pack').value;if(!name||!(pack>0))return;
-  edit(()=>S.items.push({id:'i'+Date.now(),name,unit:$('ni-unit').value,pack,pn:$('ni-pn').value.trim()||String(pack)+' '+$('ni-unit').value,price:+$('ni-price').value||0,sp:$('ni-sp').checked}));
+  edit(()=>S.items.push({id:'i'+Date.now(),name,unit:$('ni-unit').value,pack,pn:$('ni-pn').value.trim()||String(pack)+' '+$('ni-unit').value,price:+$('ni-price').value||0,have:+$('ni-have').value||0,sp:$('ni-sp').checked,abv:$('ni-sp').checked?40:0}));
   e.target.reset();toast(name+' added. Pick it in any drink’s ingredients.')});
 
 /* ---------- sharing: WhatsApp and friends through the phone's share sheet ---------- */
@@ -415,33 +473,55 @@ async function shareOut({title,text,url,file}){
 }
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copy was blocked. Long-press the text and copy it.')}}
-function shopText(){const P=plan();return 'Shopping list: '+S.event.title+'\n'+P.rows.map(r=>(ticks[r.it.id]?'✓ ':'- ')+r.it.name+': '+r.packs+' × '+r.it.pn+' ('+ugx(r.cost)+')').join('\n')+'\nTotal: '+ugx(P.cost)}
+function shopText(){const P=plan(),buy=P.rows.filter(r=>r.buy);return 'Still to buy for '+S.event.title+':\n'+(buy.length?buy.map(r=>(ticks[r.it.id]?'✓ ':'- ')+r.it.name+': '+r.buy+' × '+r.it.pn+' ('+ugx(r.cost)+')').join('\n'):'Nothing, we have enough of everything.')+'\nTotal: '+ugx(P.cost)}
 $('sharelist').onclick=async()=>{if(!await shareOut({title:'Shopping list',text:shopText()}))copy(shopText(),'Shopping list copied. Paste it into WhatsApp.')};
 
-/* menu image, A5 portrait, for printing or sending */
+/* menu image, A5 portrait, in the Recharge invitation's look, for printing or sending */
+const THEME={recharge:{bg:'#fcefe6',ink:'#5c0d27',title:'#f0475f',the:'#f5b21f',line:'#2b1218',acc:'#1fb3b0',name:'#5c0d27',tag:'#e8731b',s1:'#f5b21f',s2:'#f0475f'},
+  santa:{bg:'#f25f5c',ink:'#fff8f0',title:'#ffa24a',the:'#a6e83c',line:'#22100f',acc:'#1d3fb8',name:'#fff8f0',tag:'#fff0a3',s1:'#a6e83c',s2:'#fff8f0'},
+  maroon:{bg:'#5c0d27',ink:'#fcefe6',title:'#ff5d73',the:'#f5b21f',line:'#1b0610',acc:'#1fb3b0',name:'#fcefe6',tag:'#f9b8c4',s1:'#f5b21f',s2:'#ff5d73'}};
+async function loadFonts(){try{await Promise.all(['100px "Lilita One"','100px Yellowtail','30px Outfit','700 30px Outfit','600 30px Outfit'].map(f=>document.fonts.load(f)))}catch(e){}}
+function star(x,cx,cy,r,fill,line){x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.38:r;x.lineTo(cx+Math.sin(a)*rr,cy-Math.cos(a)*rr)}x.closePath();x.fillStyle=fill;x.fill();x.lineWidth=Math.max(2,r*.16);x.strokeStyle=line;x.stroke()}
+function frame(x,W,H,t){x.fillStyle=t.bg;x.fillRect(0,0,W,H);x.lineWidth=22;x.strokeStyle=t.acc;x.strokeRect(30,30,W-60,H-60);x.lineWidth=8;x.strokeStyle=t.the;x.strokeRect(58,58,W-116,H-116)}
+function drawHat(x,cx,cy,s){x.save();x.translate(cx,cy);x.rotate(-0.1);x.scale(s,s);x.translate(-65,-42);x.lineJoin='round';x.lineWidth=5;x.strokeStyle='#2b1218';
+  const p1=new Path2D('M18 58C30 24 66 4 98 16c12 4 20 16 18 30-12-10-30-12-46-4-16 8-32 14-52 16z'),p2=new Path2D('M8 56c24-8 52-12 76-12 10 0 14 6 12 14-2 8-10 12-20 12-24 0-46 4-64 8-10 2-14-16-4-22z');
+  x.fillStyle='#e2262f';x.fill(p1);x.stroke(p1);x.fillStyle='#fff';x.fill(p2);x.stroke(p2);x.beginPath();x.arc(114,52,11,0,7);x.fill();x.stroke();x.restore()}
+function outlined(x,txt,cx,y,fill,line,lw,sh){x.lineJoin='round';x.fillStyle=line;x.fillText(txt,cx+sh*.6,y+sh);x.lineWidth=lw;x.strokeStyle=line;x.strokeText(txt,cx,y);x.fillStyle=fill;x.fillText(txt,cx,y)}
+function swoosh(x,cx,y,t){x.lineWidth=10;x.lineCap='round';x.strokeStyle=t.acc;x.beginPath();x.moveTo(cx-110,y+22);x.bezierCurveTo(cx-60,y,cx-30,y+44,cx,y+22);x.bezierCurveTo(cx+30,y,cx+60,y+44,cx+110,y+20);x.stroke()}
+function heading(x,W,m,t,y){
+  const wrap=(s,max)=>{const w=String(s).split(/\s+/),L=[];let l='';for(const p of w){const n=l?l+' '+p:p;if(x.measureText(n).width>max&&l){L.push(l);l=p}else l=n}if(l)L.push(l);return L};
+  const [the,rest]=splitTitle(m.t);x.textAlign='center';
+  if(the){x.font='100px Yellowtail, cursive';x.textAlign='left';outlined(x,the,170,y+30,t.the,t.line,8,5);x.textAlign='center';y+=10}
+  x.font='118px "Lilita One", Impact, sans-serif';for(const l of wrap(rest.toUpperCase(),W-300)){y+=118;outlined(x,l,W/2,y,t.title,t.line,14,9)}
+  drawHat(x,W/2+300,y+16,1.15);y+=m.s?80:105;
+  if(m.s){x.font='50px "Lilita One", sans-serif';x.fillStyle=t.acc;x.fillText(m.s.toUpperCase(),W/2,y);y+=50}
+  if(m.w||m.v){x.font='700 30px Outfit, sans-serif';x.fillStyle=t.ink;x.fillText([m.w,m.v].filter(Boolean).join('  ·  ').toUpperCase(),W/2,y);y+=36}
+  swoosh(x,W/2,y,t);return y+70;
+}
 async function menuPNG(){
-  const E=S.event,on=S.drinks.filter(d=>d.on);
-  const th={night:['#12332b','#f3efe6','#f2d54b','#f49ac1'],hibiscus:['#7d1238','#fff1f5','#ffd166','#ffc2d6'],clean:['#ffffff','#1b1b1b','#b0154f','#5b6b67']}[E.style||'night'];
-  try{await Promise.all(['72px "DM Serif Display"','30px Outfit','500 30px Outfit'].map(f=>document.fonts.load(f)))}catch(e){}
-  const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle=th[0];x.fillRect(0,0,W,H);
-  const wrap=(t,max)=>{const w=String(t).split(/\s+/),L=[];let l='';for(const s of w){const n=l?l+' '+s:s;if(x.measureText(n).width>max&&l){L.push(l);l=s}else l=n}if(l)L.push(l);return L};
-  const M=130,CW=W-2*M;let y=230;
-  x.textAlign='center';x.fillStyle=th[1];x.font='92px "DM Serif Display", Georgia, serif';
-  for(const l of wrap(E.title,CW)){x.fillText(l,W/2,y);y+=100}
-  if(E.sub){x.fillStyle=th[2];x.font='34px Outfit, sans-serif';x.fillText(E.sub,W/2,y);y+=30}
-  y+=40;x.fillStyle=th[2];x.fillRect(W/2-60,y,120,4);y+=60;
-  const blocks=on.map(d=>{x.font='30px Outfit, sans-serif';const dl=d.desc?wrap(d.desc,CW):[];return{d,dl,h:62+dl.length*42+((d.af||d.mock)?40:0)}});
-  const avail=H-y-(E.foot?190:110),need=blocks.reduce((a,b)=>a+b.h,0),gap=blocks.length>1?Math.max(24,Math.min(70,(avail-need)/(blocks.length-1))):0;
-  y+=Math.max(0,(avail-need-gap*(blocks.length-1))/2);x.textAlign='left';
-  for(const b of blocks){
-    x.fillStyle=th[1];x.font='54px "DM Serif Display", Georgia, serif';x.fillText(b.d.name,M,y+46);
-    if(E.prices&&b.d.price){x.textAlign='right';x.fillStyle=th[2];x.font='500 34px Outfit, sans-serif';x.fillText(b.d.price,W-M,y+44);x.textAlign='left'}
-    let yy=y+92;x.fillStyle=th[1];x.globalAlpha=.9;x.font='30px Outfit, sans-serif';for(const l of b.dl){x.fillText(l,M,yy);yy+=42}x.globalAlpha=1;
-    if(b.d.af||b.d.mock){x.fillStyle=th[3];x.font='26px Outfit, sans-serif';x.fillText(b.d.af?'Alcohol free':'Also without alcohol',M,yy+4)}
+  const m=menuData(),t=THEME[m.st]||THEME.recharge;await loadFonts();
+  const W=1240,H=1754,Q=2,cv=document.createElement('canvas');cv.width=W*Q;cv.height=H*Q;const x=cv.getContext('2d');x.scale(Q,Q);frame(x,W,H,t);
+  const wrap=(s,max)=>{const w=String(s).split(/\s+/),L=[];let l='';for(const p of w){const n=l?l+' '+p:p;if(x.measureText(n).width>max&&l){L.push(l);l=p}else l=n}if(l)L.push(l);return L};
+  [[150,170,26,t.s1],[1080,170,20,t.s2],[1120,560,24,t.s1],[120,640,18,t.s2],[1120,1300,20,t.s2],[120,1450,24,t.s1]].forEach(([a,b,r,c])=>star(x,a,b,r,c,t.line));
+  const M=140,CW=W-2*M,top=heading(x,W,m,t,110),bottom=H-(m.f?175:110);
+  /* everything on one page: shrink the drinks list until it fits */
+  const lay=s=>{const nf=Math.round(54*s),df=Math.round(29*s),lh=Math.round(38*s),tf=Math.round(22*s);x.font=df+'px Outfit, sans-serif';
+    const bl=m.d.map(([n,d,p,f,k,ta])=>{const dl=d?wrap(d,CW):[];return{n,p,f,k,ta,dl,h:Math.round(nf*1.05)+8+dl.length*lh+((m.k&&k)||f||ta?Math.round(44*s):0)}});
+    return{s,nf,df,lh,tf,bl,need:bl.reduce((a,b)=>a+b.h,0)}};
+  let L=lay(1);for(let s=0.96;s>=0.55&&L.need+(m.d.length-1)*14*L.s>bottom-top;s-=0.04)L=lay(s);
+  const gap=m.d.length>1?Math.max(8,Math.min(44,(bottom-top-L.need)/(m.d.length-1))):0;
+  let y=top+Math.max(0,(bottom-top-L.need-gap*(m.d.length-1))/2);x.textAlign='left';
+  for(const b of L.bl){
+    x.fillStyle=t.name;x.font=L.nf+'px "Lilita One", sans-serif';x.fillText(b.n,M,y+L.nf*.9);
+    if(b.p){x.textAlign='right';x.fillStyle=t.tag;x.font='700 '+Math.round(34*L.s)+'px Outfit, sans-serif';x.fillText(b.p,W-M,y+L.nf*.85);x.textAlign='left'}
+    let yy=y+L.nf*1.05+8+L.lh*.8;x.fillStyle=t.ink;x.font=L.df+'px Outfit, sans-serif';for(const l of b.dl){x.fillText(l,M,yy);yy+=L.lh}
+    if((m.k&&b.k)||b.f||b.ta){let xx=M;const cy=yy+L.tf*0.1;
+      if(b.ta){x.font='700 '+L.tf+'px Outfit, sans-serif';const tw=x.measureText(b.ta.toUpperCase()).width+L.tf*1.3;x.fillStyle=t.acc;x.beginPath();x.roundRect(xx,cy-L.tf*1.25,tw,L.tf*1.55,L.tf*.78);x.fill();x.fillStyle='#fff';x.fillText(b.ta.toUpperCase(),xx+L.tf*.65,cy-L.tf*.15);xx+=tw+16}
+      if(m.k&&b.k){for(let i=1;i<=5;i++){x.beginPath();x.arc(xx+L.tf*.45,cy-L.tf*.45,L.tf*.4,0,7);x.globalAlpha=i<=b.k?1:.22;x.fillStyle=t.title;x.fill();xx+=L.tf*1.2}x.globalAlpha=1;xx+=12}
+      if(b.f){x.fillStyle=t.tag;x.font='700 '+L.tf+'px Outfit, sans-serif';x.fillText(b.f===2?'NO ALCOHOL':'ALSO WITHOUT ALCOHOL',xx,cy-L.tf*.15)}}
     y+=b.h+gap;
   }
-  if(E.foot){x.textAlign='center';x.fillStyle=th[1];x.globalAlpha=.85;x.font='28px Outfit, sans-serif';let fy=H-120;for(const l of wrap(E.foot,CW)){x.fillText(l,W/2,fy);fy+=38}x.globalAlpha=1}
+  if(m.f){x.textAlign='center';x.fillStyle=t.ink;x.font='600 27px Outfit, sans-serif';let fy=H-140;for(const l of wrap(m.f,CW)){x.fillText(l,W/2,fy);fy+=36}}
   return new Promise(r=>cv.toBlob(r,'image/png'));
 }
 const fname=s=>String(s||'menu').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'menu';
@@ -453,24 +533,26 @@ let gUrl='';
 $('guests').onclick=async()=>{
   const code=await packMenu(menuData());gUrl=location.origin+location.pathname+'#g='+code;
   $('glink').textContent=gUrl;$('qr').innerHTML='';
-  try{const q=qrcode(0,'L');q.addData(gUrl);q.make();const n=q.getModuleCount(),cell=Math.max(4,Math.floor(600/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*cell;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*cell,(r+4)*cell,cell,cell);$('qr').appendChild(cv)}
+  try{const q=qrcode(0,'L');q.addData(gUrl);q.make();const n=q.getModuleCount(),cell=Math.max(8,Math.floor(900/(n+8))),cv=document.createElement('canvas');cv.width=cv.height=(n+8)*cell;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+4)*cell,(r+4)*cell,cell,cell);$('qr').appendChild(cv)}
   catch(e){$('qr').innerHTML='<p class="note" style="color:#333">Could not make the QR code. Send the link instead.</p>'}
   $('dlg-guests').showModal();
 };
-$('gshare').onclick=async()=>{if(!await shareOut({title:S.event.title,text:'Tonight\'s cocktail menu',url:gUrl}))copy(gUrl,'Link copied.')};
+$('gshare').onclick=async()=>{if(!await shareOut({title:S.event.title,text:'The cocktail menu and programme',url:gUrl}))copy(gUrl,'Link copied.')};
 $('gcopy').onclick=()=>copy(gUrl,'Link copied.');
 $('gclose').onclick=()=>$('dlg-guests').close();
 $('dlg-guests').addEventListener('click',e=>{if(e.target===$('dlg-guests'))$('dlg-guests').close()});
 $('gqr').onclick=async()=>{
-  const src=$('qr').querySelector('canvas')||$('qr').querySelector('img');if(!src){toast('No QR code yet.');return}
-  const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-  x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#12332b';x.textAlign='center';
-  try{await document.fonts.load('80px "DM Serif Display"')}catch(e){}
-  x.font='88px "DM Serif Display", Georgia, serif';x.fillText(S.event.title||'Cocktail menu',W/2,260);
-  x.font='40px Outfit, sans-serif';x.fillStyle='#b0154f';x.fillText('Scan for tonight\'s cocktail menu',W/2,340);
-  x.imageSmoothingEnabled=false;x.drawImage(src,220,430,800,800);
-  x.fillStyle='#5b6b67';x.font='32px Outfit, sans-serif';x.fillText('Open your phone camera and point it at the code',W/2,1330);
-  const b=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([b],'menu QR.png',{type:'image/png'});
+  const src=$('qr').querySelector('canvas');if(!src){toast('No QR code yet.');return}
+  const m=menuData(),t=THEME[m.st]||THEME.recharge;await loadFonts();
+  const W=1240,H=1754,Q=2,cv=document.createElement('canvas');cv.width=W*Q;cv.height=H*Q;const x=cv.getContext('2d');x.scale(Q,Q);frame(x,W,H,t);
+  [[150,170,26,t.s1],[1080,170,20,t.s2],[150,1500,22,t.s2],[1090,1500,26,t.s1]].forEach(([a,b,r,c])=>star(x,a,b,r,c,t.line));
+  let y=heading(x,W,Object.assign({},m,{s:''}),t,110);
+  x.textAlign='center';x.font='64px "Lilita One", sans-serif';outlined(x,'SCAN FOR THE COCKTAIL MENU',W/2,y+20,t.the,t.line,8,5);y+=60;
+  const q=720;x.fillStyle='#fff';x.fillRect((W-q)/2-30,y,q+60,q+60);x.lineWidth=10;x.strokeStyle=t.acc;x.strokeRect((W-q)/2-30,y,q+60,q+60);
+  x.imageSmoothingEnabled=false;x.drawImage(src,(W-q)/2,y+30,q,q);y+=q+120;
+  x.fillStyle=t.ink;x.font='600 30px Outfit, sans-serif';x.fillText('Open your phone camera and point it at the code',W/2,y);
+  x.font='700 30px Outfit, sans-serif';x.fillStyle=t.title;x.fillText('CARRY A SANTA HAT',W/2,y+56);
+  const b=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([b],'Recharge menu QR.png',{type:'image/png'});
   if(!await shareOut({title:'Menu QR',file:f}))download(f.name,b);
 };
 
@@ -478,7 +560,7 @@ $('gqr').onclick=async()=>{
 $('bk').onclick=async()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),f=new File([b],'cocktail bar backup.json',{type:'application/json'});if(!await shareOut({title:'Cocktail bar backup',file:f}))download(f.name,b)};
 $('rs').onclick=()=>{$('rsf').value='';$('rsf').click()};
 $('rsf').onchange=async()=>{const f=$('rsf').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.drinks)||!Array.isArray(d.items)||!d.event)throw 0;edit(()=>{S=d});fillEvent();toast('Backup loaded. Undo goes back.')}catch(e){toast('That file is not a cocktail bar backup.')}};
-$('reset').onclick=()=>{if(!confirm('Start again with the six sample drinks? Your changes go (Undo can bring them back while the app is open).'))return;edit(()=>{S=JSON.parse(JSON.stringify(SEED))});fillEvent()};
+$('reset').onclick=()=>{if(!confirm('Start again with the seven Recharge cocktails? Your changes go (Undo can bring them back while the app is open).'))return;edit(()=>{S=JSON.parse(JSON.stringify(SEED))});fillEvent()};
 
 /* ---------- tabs ---------- */
 const V=['menu','pour','drinks','shopping','prep'];
