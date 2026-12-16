@@ -312,6 +312,69 @@ tr.blk td.tt b,tr.blk td.tt small,tr.blk td.im{opacity:.45}
 }
 @media(max-width:900px){.drums{grid-template-columns:1fr}.dp{height:58px;font-size:13px}}
 @media(max-width:480px){.dgrid{gap:6px}.dp{height:54px;padding:6px 8px;font-size:12px}.dp .k{display:none}}
+/* ---------- decks always in sight: the decks stay put, only the part below them scrolls ---------- */
+.views{display:none}
+.how summary{cursor:pointer;font-weight:600}
+#mini{display:none}
+@media(min-width:1200px) and (min-height:600px),(min-width:960px) and (min-height:680px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  .top,.rig,.views,#warn{flex:none}
+  .top{padding:6px 14px;gap:10px}
+  .low{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+  .rig{grid-template-columns:minmax(0,1fr) 204px 204px minmax(0,1fr);grid-template-areas:"hA hA hB hB" "dA vA vB dB" "tA mx mx tB"}
+  .hd{padding:6px 12px}
+  .art{width:40px;height:40px}.hrow{grid-template-columns:40px minmax(0,1fr) auto auto}
+  .ti{font-size:17px;line-height:1.25}.ar{font-size:13px}.cd{font-size:19px;line-height:1.25}.cd small{font-size:13px}.bpmh .v{font-size:17px;line-height:1.25}
+  .strip{height:22px;margin-top:5px}
+  .vid{border:0;border-left:1px solid var(--line)}.vB{border-right:1px solid var(--line)}
+  .scr{height:100%;min-height:202px;aspect-ratio:auto}
+  .deck,.dB{padding:8px 12px;gap:8px 12px;align-items:center}
+  .deck{grid-template-columns:112px minmax(0,1fr)}.dB{grid-template-columns:minmax(0,1fr) 112px}
+  .side{grid-template-columns:52px 52px;grid-template-rows:auto auto auto 1fr;gap:3px 8px;align-content:center}
+  .side .sync,.side .bpmv,.side .bpms{grid-column:1}
+  .side .vf{grid-column:2;grid-row:1/5;margin:0}.side .vl{grid-column:1;align-self:end}
+  .dB .side .sync,.dB .side .bpmv,.dB .side .bpms,.dB .side .vl{grid-column:2}.dB .side .vf{grid-column:1}
+  .sync{font-size:13px;padding:7px 0}.bpmv{font-size:17px}
+  input.vert,.vu{height:136px}
+  .plat{width:min(100%,132px)}
+  .hc button{height:32px;padding:0 8px;font-size:11px}
+  .tr{padding:8px 10px;gap:5px;align-content:center}
+  .tr button{height:36px;min-width:38px;padding:0 9px;font-size:13px}.tr .pp{width:54px}
+  .tr .bst button{height:32px}.bst{margin-top:0;padding-top:5px}
+  .mx{padding:7px 12px;gap:4px;align-content:center}
+  #mix{height:38px}#xf{height:30px}#xf::-webkit-slider-thumb{height:30px;margin-top:-13px}
+  .styles{gap:3px;flex-wrap:nowrap}.styles button{height:24px;padding:0 6px;flex:1 1 auto;white-space:nowrap;font-size:10.5px}
+  .xl{margin-top:-6px}.gap{line-height:1.2}
+  .views{display:flex;gap:2px;padding:0 10px;background:var(--pan);border-bottom:1px solid var(--line)}
+  .views button{padding:5px 16px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+  .views button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--go)}
+  body[data-view=songs] .drums,body[data-view=songs] .fxbar,body[data-view=pads] .lib,body[data-view=pads] .ai{display:none}
+  .ai:not([hidden]){display:flex;flex-wrap:wrap;align-items:center}.aih{flex:1;padding:5px 14px}.ai details{padding:0 14px}.ai details[open]{flex-basis:100%;padding-bottom:8px}.aitips{order:3;flex-basis:100%;padding:0 14px 8px}.aitips:empty{display:none}
+  .lh{padding:6px 14px}.ltabs{position:sticky;top:0;z-index:3}.ltab{padding:8px 14px}
+  .how{padding:5px 14px}.lib{padding-bottom:12px}
+}
+/* tall screens have room for the sample pads next to the songs, and bigger decks */
+@media(min-width:960px) and (min-height:900px){
+  body[data-view=songs] .fxbar{display:flex;position:sticky;top:0;z-index:4;padding:7px 14px}
+  body[data-view=songs] .fxbar .opt,body[data-view=songs] .fxbar .lab,body[data-view=songs] .fxbar .ld{display:none}
+  body[data-view=songs] .pads{flex:1;flex-wrap:nowrap}body[data-view=songs] .pad{flex:1 1 0}body[data-view=songs] .pad .pl{width:100%;min-width:0;max-width:none;padding:0 8px}
+  body[data-view=songs] .ltabs{top:var(--fxh,53px)}
+  .plat{width:min(100%,172px)}input.vert,.vu{height:176px}
+}
+@media(min-width:1500px) and (min-height:900px){.rig{grid-template-columns:minmax(0,1fr) 300px 300px minmax(0,1fr)}}
+/* phones and very small windows: the page scrolls, and a small bar keeps both decks in reach */
+@media(max-width:959.9px),(max-height:599.9px),(max-width:1199.9px) and (max-height:679.9px){
+  #mini.show{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--top);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0009}
+  #mini .md{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center}
+  #mini .md button{width:40px;height:40px;border-radius:6px;background:var(--pan2);border:1px solid var(--c);color:var(--c);font-size:16px}
+  #mini .md.play button{background:var(--c);color:#0b0b0c}
+  #mini .md b,#mini .md small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mini .md b{font-size:12px}#mini .md small{font-size:12px;color:var(--mute)}
+  #mini .mm{height:40px;padding:0 14px;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b));color:#0b0b0c;font-weight:800}
+  #mini.show~#toast{bottom:74px}
+  .lib{padding-bottom:80px}
+}
 </style>
 </head>
 <body>
@@ -390,6 +453,8 @@ tr.blk td.tt b,tr.blk td.tt small,tr.blk td.im{opacity:.45}
   </div>
 </div>
 
+<div class="views" id="views" role="tablist" aria-label="Below the decks"><button role="tab" data-v="songs">Songs</button><button role="tab" data-v="pads">Samples and drums</button></div>
+<main class="low" id="low">
 <div class="fxbar">
   <span class="lab">SAMPLES</span>
   <div class="pads" id="pads"></div><input type="file" id="padfile" accept="audio/*" hidden>
@@ -426,7 +491,7 @@ tr.blk td.tt b,tr.blk td.tt small,tr.blk td.im{opacity:.45}
   <div class="lh"><h2>Library</h2><span class="cnt" id="cnt"></span>
     <form id="addf"><textarea id="links" rows="1" placeholder="Paste YouTube or YouTube Music links, or a playlist link"></textarea><button class="addb">Add</button><button type="button" class="clr" id="pastel" title="Add the YouTube link you copied (from the YouTube app or another tab)">Paste link</button><button type="button" class="clr" id="clear">Clear</button><button type="button" class="clr" id="nbsave" title="Save songs, BPMs, marks, past mixes and AI DJ learning to a file">Save notebook</button><button type="button" class="clr" id="nbload" title="Load a notebook saved on another computer">Load notebook</button><input type="file" id="nbfile" accept=".json,application/json" hidden></form>
   </div>
-  <div class="how">Add songs by pasting links, or with Search YouTube (needs the Booster). A song link pasted on its own goes to the top of Up next and plays next; a playlist link goes to the end. History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</div>
+  <details class="how"><summary>How it works</summary>Add songs by pasting links, or with Search YouTube (needs the Booster). A song link pasted on its own goes to the top of Up next and plays next; a playlist link goes to the end. History lists what has played, to play again. Load a song with Deck A or Deck B, or drag it onto a deck. Tease plays a few seconds of a song over the music, then pulls it back out and leaves it in the library. MIX blends to the next song for you; the crossfader lets you do it by hand. Tap TAP along with the beat to measure a song's BPM. Marks: press an empty coloured pad under a record to mark that moment; on the waiting deck a marked pad teases from that moment, landing on the beat once the playing song's BPM is known. Drums: hit the pads (or keys Q W E R, A S D F, Z X C V), or press Play beat to run a beat under the song. Once the song on air has a BPM from TAP or Detect BPM, the beat locks to it and follows the mix to the next song. Build-up and Fill start on the next bar.</details>
   <div class="pv" id="pv" hidden><div class="pvv"><div id="pvbox"></div></div><div class="pvi"><b id="pvt"></b><small id="pvs"></small><div class="pvc"><button data-pc="back">−10s</button><button data-pc="fwd">+30s</button><label>Earbuds <input type="range" id="pvvol" min="0" max="100" step="1"></label><button data-pc="A" class="la">Deck A</button><button data-pc="B" class="lb">Deck B</button><button data-pc="next">Play next</button><button data-pc="stop" class="stp">Stop preview</button></div></div></div>
   <div class="ltabs" role="tablist"><button class="ltab" data-tab="q" aria-selected="true">Up next</button><button class="ltab" data-tab="h" aria-selected="false">History</button><button class="ltab" data-tab="s" aria-selected="false">Search YouTube</button></div>
   <div id="pq"><table><thead><tr><th></th><th></th><th>Title</th><th>BPM</th><th>Start at</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
@@ -437,6 +502,8 @@ tr.blk td.tt b,tr.blk td.tt small,tr.blk td.im{opacity:.45}
     <table><tbody id="sbody"></tbody></table><div class="more" id="smore"></div>
   </div>
 </section>
+</main>
+<div id="mini" aria-label="Decks"><div class="md A"><button aria-label="Play or pause deck A">▶</button><div><b></b><small class="mono"></small></div></div><button class="mm">MIX</button><div class="md B"><button aria-label="Play or pause deck B">▶</button><div><b></b><small class="mono"></small></div></div></div>
 <div id="loader"></div>
 <div id="bpanel" class="bpanel" hidden role="dialog" aria-labelledby="bph">
   <div class="bin">
@@ -1647,7 +1714,7 @@ function renderAll(){renderDeck(0);renderDeck(1);renderGo()}
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea'))return;
   const dk=e.key.length===1?DKEYS.indexOf(e.key.toLowerCase()):-1;if(dk>=0&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(!e.repeat)dPress(dk);return}
-  if(e.key==='/'){e.preventDefault();setTab('s');return}
+  if(e.key==='/'){e.preventDefault();setView('songs');setTab('s');return}
   if(e.key==='n'||e.key==='N'||e.key==='ArrowRight'){e.preventDefault();mix()}
   if(e.key===' '){e.preventDefault();const L=live(),d=D[L];if(!d.ready)return;if(playing(L))d.p.pauseVideo();else if(d.item)d.p.playVideo()}
   if(/^[1-9]$/.test(e.key))playPad(+e.key-1);
@@ -1696,6 +1763,17 @@ const onAir=()=>D.some(d=>d.item&&playing(d.i));
 window.addEventListener('beforeunload',e=>{if(onAir()){e.preventDefault();e.returnValue=''}});
 let wl=null;setInterval(async()=>{try{if(onAir()&&!wl&&document.visibilityState==='visible'&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!onAir()&&wl){const w=wl;wl=null;w.release()}}catch(e){}},3000);
 setX(x);renderQ();renderAll();fetchTitles();
+/* ---------- decks always in sight ---------- */
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$('low').scrollTop=0;ls.set('view',v)}
+$('views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+setView(ls.get('view','songs')==='pads'?'pads':'songs');
+new ResizeObserver(()=>{const h=document.querySelector('.fxbar').offsetHeight;if(h)document.body.style.setProperty('--fxh',h+'px')}).observe(document.querySelector('.fxbar'));
+{const M=$('mini'),md=[...M.querySelectorAll('.md')];
+  const put=()=>md.forEach((m,i)=>{const on=playing(i);m.classList.toggle('play',on);m.querySelector('button').textContent=on?'❚❚':'▶';m.querySelector('b').textContent=D[i].H.querySelector('.ti').textContent;m.querySelector('small').textContent=D[i].H.querySelector('.cd').firstChild.textContent});
+  new IntersectionObserver(es=>{M.classList.toggle('show',!es[0].isIntersecting);put()}).observe(document.querySelector('.rig'));
+  setInterval(()=>{if(M.classList.contains('show'))put()},500);
+  md.forEach((m,i)=>m.querySelector('button').onclick=()=>D[i].T.querySelector('.pp').click());
+  M.querySelector('.mm').onclick=()=>$('mix').click()}
 }
 </script>
 </body>
